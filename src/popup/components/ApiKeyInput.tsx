@@ -1,10 +1,13 @@
+import { Alert } from '@/components/ui/alert'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { hasHostAccess, providerHost, requestHostAccess } from '@/llm/permissions'
 import { testConnection } from '@/llm/test-connection'
 import { PROVIDERS, type Settings } from '@/llm/types'
-import { Check, Eye, EyeOff, Loader2, X } from 'lucide-react'
+import { Check, ExternalLink, Eye, EyeOff, Loader2, ShieldCheck, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Button } from './ui/Button'
-import { Input } from './ui/Input'
 
 interface Props {
   settings: Settings
@@ -43,29 +46,41 @@ export function ApiKeyInput({ settings, onChange }: Props) {
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
       {access === false && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-accent/30 bg-accent/5 px-3 py-2 text-xs leading-snug text-ink dark:text-ink-dark">
-          <span className="min-w-0 break-words">
+        <Alert variant="info" className="flex items-center justify-between gap-3 py-2.5">
+          <span className="min-w-0 break-words text-xs leading-snug">
             InlineAI needs your permission to contact <strong>{host}</strong>.
           </span>
           <Button
-            variant="secondary"
+            size="sm"
+            variant="outline"
             onClick={() => void requestHostAccess(settings)}
-            className="h-7 shrink-0 px-2 text-xs"
+            className="h-7 shrink-0"
           >
-            Allow access
+            Allow
           </Button>
-        </div>
+        </Alert>
       )}
+
       {meta.requiresKey ? (
-        <label className="block">
-          <span className="mb-1.5 block text-xs font-medium text-muted dark:text-muted-dark">
-            API key
-          </span>
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between">
+            <Label htmlFor="inlineai-api-key">API key</Label>
+            {meta.keyHelpUrl && (
+              <a
+                href={meta.keyHelpUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+              >
+                Get a key <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
+          </div>
           <div className="relative">
             <Input
-              mono
+              id="inlineai-api-key"
               type={show ? 'text' : 'password'}
               value={settings.apiKey}
               placeholder="sk-…"
@@ -76,58 +91,47 @@ export function ApiKeyInput({ settings, onChange }: Props) {
                 onChange(e.target.value)
                 setStatus({ kind: 'idle' })
               }}
-              className="pr-9"
+              className="pr-10 font-mono text-[13px] tracking-tight"
             />
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="icon"
               aria-label={show ? 'Hide API key' : 'Show API key'}
               onClick={() => setShow((s) => !s)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-ink dark:hover:text-ink-dark"
+              className="absolute right-0.5 top-1/2 h-8 w-8 -translate-y-1/2 text-muted-foreground"
             >
-              {show ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
+              {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </Button>
           </div>
-        </label>
+          <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
+            <ShieldCheck className="h-3 w-3" /> Stored only on this device. Never synced.
+          </p>
+        </div>
       ) : (
-        <p className="rounded bg-canvas dark:bg-canvas-dark border border-line dark:border-line-dark px-3 py-2 text-xs leading-snug text-muted dark:text-muted-dark">
+        <Alert className="py-2.5 text-xs text-muted-foreground">
           No API key needed for a local model. Make sure Ollama is running.
-        </p>
+        </Alert>
       )}
 
-      <div className="flex items-center gap-2">
-        <Button
-          variant="secondary"
-          onClick={runTest}
-          disabled={status.kind === 'testing'}
-          className="h-8 px-2.5 text-xs"
-        >
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="outline" size="sm" onClick={runTest} disabled={status.kind === 'testing'}>
           {status.kind === 'testing' ? (
             <>
-              <Loader2 size={14} className="animate-spin" /> Testing…
+              <Loader2 className="h-3.5 w-3.5 animate-spin" /> Testing…
             </>
           ) : (
             'Test connection'
           )}
         </Button>
         {status.kind === 'ok' && (
-          <span className="flex items-center gap-1 text-xs text-accent">
-            <Check size={14} /> {status.msg}
-          </span>
+          <Badge variant="success">
+            <Check className="h-3 w-3" /> {status.msg}
+          </Badge>
         )}
         {status.kind === 'err' && (
-          <span className="flex items-center gap-1 text-xs text-danger">
-            <X size={14} /> {status.msg}
-          </span>
-        )}
-        {meta.keyHelpUrl && status.kind === 'idle' && (
-          <a
-            href={meta.keyHelpUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="text-xs text-accent hover:underline"
-          >
-            Get a key
-          </a>
+          <Badge variant="destructive" className="max-w-full whitespace-normal">
+            <X className="h-3 w-3 shrink-0" /> {status.msg}
+          </Badge>
         )}
       </div>
     </div>

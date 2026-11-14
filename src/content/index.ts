@@ -4,7 +4,7 @@ import {
   type GeneratePortResponse,
   type RuntimeMessage,
 } from '@/shared/messages'
-import type { PostData } from '@/shared/types'
+import type { CommentAngle, EntryStyle, PostData } from '@/shared/types'
 import { InlineButton } from './button'
 import { debugLog, isExtractable, setDebug } from './linkedin-dom'
 import { type PlatformAdapter, platformFor } from './platform'
@@ -23,6 +23,49 @@ let platform: PlatformAdapter
 
 const button = new InlineButton()
 button.onClick(() => void handleClick())
+button.onAngle((angle) => void handleClick(angle))
+
+/** The "How Quip appears" settings, kept in sync with storage. */
+interface Prefs {
+  entryStyle: EntryStyle
+  showAngleMenu: boolean
+}
+let prefs: Prefs = { entryStyle: 'pill', showAngleMenu: true }
+
+function readPrefs(raw: unknown): Prefs {
+  const s = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
+  const style = s.entryStyle
+  return {
+    entryStyle: style === 'chips' || style === 'shortcut' ? style : 'pill',
+    showAngleMenu: s.showAngleMenu !== false,
+  }
+}
+
+function applyPrefs(next: Prefs): void {
+  prefs = next
+  button.configure({
+    angleMenu: next.entryStyle === 'pill' && next.showAngleMenu,
+    chips: next.entryStyle === 'chips',
+  })
+  // Switching to keyboard-only hides an idle pill straight away.
+  if (next.entryStyle === 'shortcut' && button.getState() !== 'loading') button.hide()
+}
+
+function watchPrefs(): void {
+  try {
+    chrome.storage.local
+      .get(SETTINGS_KEY)
+      .then((raw) => applyPrefs(readPrefs(raw[SETTINGS_KEY])))
+      .catch(() => {})
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === 'local' && changes[SETTINGS_KEY]) {
+        applyPrefs(readPrefs(changes[SETTINGS_KEY].newValue))
+      }
+    })
+  } catch {
+    /* extension context gone; keep defaults */
+  }
+}
 
 /** One in-flight generation. */
 interface Session {
@@ -73,6 +116,8 @@ function onFocusIn(e: FocusEvent): void {
   if (!platform.isInScope()) return
   const input = platform.commentInputFrom(e.target)
   if (!input) return
+  // Keyboard-only mode: Quip appears only once the shortcut is pressed.
+  if (prefs.entryStyle === 'shortcut') return
   showButtonFor(input)
 }
 
@@ -154,7 +199,8 @@ function extensionContextLost(): boolean {
 
 const RELOAD_MESSAGE = 'InlineAI was updated. Refresh this page to use it.'
 
-async function handleClick(): Promise<void> {
+/** Write a comment. `angle` comes from the angle menu or a chip; omitted uses the default. */
+async function handleClick(angle?: CommentAngle): Promise<void> {
   const target = button.getTarget()
   if (!target) return
 
@@ -197,7 +243,7 @@ async function handleClick(): Promise<void> {
       button.showError("Couldn't read the post. Please report this")
       return
     }
-    startGeneration(target, post)
+    startGeneration(target, post, angle)
   } catch (err) {
     debugLog('handleClick error:', err)
     button.showError(extensionContextLost() ? RELOAD_MESSAGE : 'Something went wrong. Try again.')
@@ -208,7 +254,7 @@ function normalizeText(text: string | undefined): string {
   return (text ?? '').replace(/\s+/g, ' ').trim()
 }
 
-function startGeneration(target: HTMLElement, post: PostData): void {
+function startGeneration(target: HTMLElement, post: PostData, angle?: CommentAngle): void {
   endSession(true) // never run two requests at once
 
   const port = chrome.runtime.connect({ name: GENERATE_PORT })
@@ -243,8 +289,7 @@ function startGeneration(target: HTMLElement, post: PostData): void {
       }
       case 'skip': {
         endSession(false)
-        button.setState('default')
-        button.showInfo('Not worth a comment')
+        button.showSkip('Not worth a comment')
         break
       }
       case 'error': {
@@ -269,7 +314,7 @@ function startGeneration(target: HTMLElement, post: PostData): void {
     )
   })
 
-  const startMsg: GeneratePortRequest = { type: 'start', post }
+  const startMsg: GeneratePortRequest = { type: 'start', post, angle }
   port.postMessage(startMsg)
 }
 
@@ -394,6 +439,7 @@ function throttle(fn: () => void, ms: number): () => void {
 
 function init(adapter: PlatformAdapter): void {
   platform = adapter
+  watchPrefs()
   document.addEventListener('focusin', onFocusIn, true)
   document.addEventListener('click', onDocClick, true)
   document.addEventListener('keydown', onKeyDown, true)

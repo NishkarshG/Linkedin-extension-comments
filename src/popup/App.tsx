@@ -1,13 +1,16 @@
+import { Quip } from '@/components/quip'
+import { Alert } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Separator } from '@/components/ui/separator'
 import { PROVIDERS } from '@/llm/types'
 import type { ProviderId } from '@/shared/types'
 import { REPO_URL } from '@/shared/types'
 import { resetSettings } from '@/storage/storage'
-import { ExternalLink, Settings2, Sparkles } from 'lucide-react'
+import { Github, Settings2 } from 'lucide-react'
 import { ApiKeyInput } from './components/ApiKeyInput'
 import { ModelSelect } from './components/ModelSelect'
 import { PersonaCard } from './components/PersonaCard'
 import { ProviderSelect } from './components/ProviderSelect'
-import { Button } from './components/ui/Button'
 import { changeProvider } from './useProviderChange'
 import { useSettings } from './useSettings'
 
@@ -27,67 +30,73 @@ export default function App() {
   }
 
   return (
-    <div className="w-[360px] bg-canvas text-ink dark:bg-canvas-dark dark:text-ink-dark">
-      <header className="flex items-center gap-2 border-b border-line dark:border-line-dark px-4 py-3">
-        <span className="flex h-7 w-7 items-center justify-center rounded bg-accent/10 text-accent">
-          <Sparkles size={16} />
-        </span>
-        <div className="leading-tight">
-          <h1 className="text-base font-semibold">InlineAI</h1>
-          <p className="text-xs text-muted dark:text-muted-dark">
-            Personalised LinkedIn & X replies · BYO key
-          </p>
+    <div className="w-[360px] bg-background text-foreground">
+      <header className="flex items-center gap-3 px-4 pb-3 pt-4">
+        <Quip
+          size={36}
+          mood={loaded && needsKey ? 'idle' : 'happy'}
+          className="animate-quip-float"
+        />
+        <div className="min-w-0 flex-1 leading-tight">
+          <h1 className="text-[15px] font-semibold tracking-tight">InlineAI</h1>
+          <p className="text-xs text-muted-foreground">Thoughtful replies on LinkedIn and X</p>
         </div>
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={openOptions}
           aria-label="Open full settings"
-          className="ml-auto text-muted hover:text-ink dark:hover:text-ink-dark"
+          className="text-muted-foreground"
         >
-          <Settings2 size={18} />
-        </button>
+          <Settings2 className="h-4 w-4" />
+        </Button>
       </header>
 
-      <div className="space-y-4 px-4 py-4">
+      <div className="space-y-4 px-4 pb-4">
         {loaded && needsKey && (
-          <div className="rounded-card border border-accent/30 bg-accent/5 px-3.5 py-3 text-sm text-ink dark:text-ink-dark">
-            Add your API key to get started. Your key is stored only on this device.
-          </div>
+          <Alert variant="info" className="flex items-start gap-2.5">
+            <Quip size={22} mood="idle" detail="simple" className="mt-0.5 animate-quip-wave" />
+            <div>
+              <p className="text-[13px] font-medium leading-tight">Add an API key to wake me up</p>
+              <p className="mt-1 text-xs leading-snug opacity-80">
+                Pick a provider, paste your key, then click into any comment or reply box.
+              </p>
+            </div>
+          </Alert>
         )}
 
-        <ProviderSelect
-          value={settings.providerId}
-          onChange={(providerId: ProviderId) => changeProvider(settings, update, providerId)}
-        />
-        <ModelSelect
-          provider={settings.providerId}
-          model={settings.model}
-          onChange={(model) => update({ model })}
-        />
-        <ApiKeyInput settings={settings} onChange={(apiKey) => update({ apiKey })} />
+        <div className="space-y-3.5 rounded-xl border bg-card p-3.5 shadow-sm">
+          <ProviderSelect
+            value={settings.providerId}
+            onChange={(providerId: ProviderId) => changeProvider(settings, update, providerId)}
+          />
+          <ModelSelect
+            provider={settings.providerId}
+            model={settings.model}
+            onChange={(model) => update({ model })}
+          />
+          <Separator />
+          <ApiKeyInput settings={settings} onChange={(apiKey) => update({ apiKey })} />
+        </div>
+
         <PersonaCard persona={settings.persona} onChange={(patch) => update({ persona: patch })} />
       </div>
 
-      <footer className="flex items-center gap-3 border-t border-line dark:border-line-dark px-4 py-3 text-xs">
-        <a
-          href={REPO_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="flex items-center gap-1 text-muted hover:text-ink dark:hover:text-ink-dark"
-        >
-          GitHub <ExternalLink size={12} />
-        </a>
-        <button
-          type="button"
-          onClick={openOptions}
-          className="text-muted hover:text-ink dark:hover:text-ink-dark"
-        >
-          What's sent / skill
-        </button>
+      <Separator />
+      <footer className="flex items-center gap-1 px-2 py-1.5 text-xs">
+        <Button variant="ghost" size="sm" asChild className="text-muted-foreground">
+          <a href={REPO_URL} target="_blank" rel="noreferrer">
+            <Github className="h-3.5 w-3.5" /> GitHub
+          </a>
+        </Button>
+        <Button variant="ghost" size="sm" onClick={openOptions} className="text-muted-foreground">
+          What's sent
+        </Button>
         <Button
           variant="ghost"
+          size="sm"
           onClick={handleReset}
-          className="ml-auto h-7 px-2 text-xs text-danger"
+          className="ml-auto text-destructive hover:bg-destructive/10 hover:text-destructive"
         >
           Reset
         </Button>

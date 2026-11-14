@@ -1,4 +1,4 @@
-import type { Platform, PostData } from '@/shared/types'
+import { COMMENT_ANGLES, type CommentAngle, type Platform, type PostData } from '@/shared/types'
 import linkedinSkill from '@/skills/linkedin-skill.md?raw'
 import xSkill from '@/skills/x-skill.md?raw'
 import type { Persona, Settings } from './types'
@@ -50,8 +50,36 @@ function field(value: string | undefined): string {
   return v.length > 0 ? escapeForPrompt(v) : '(not provided)'
 }
 
+/** What each picked angle asks of the model. */
+const ANGLE_INSTRUCTIONS: Record<Exclude<CommentAngle, 'auto'>, string> = {
+  insight:
+    'Add one specific insight that builds on the post: a concrete point, number, trade-off or example the author did not already make.',
+  question:
+    'Ask the author one genuine, specific question that invites them to go deeper. Lead with at most one short sentence of context, then the question.',
+  experience:
+    "Share one short, concrete experience from the commenter's own work that relates to the post. Stay plausible for their persona and never invent precise facts about them.",
+  congrats:
+    'Congratulate the author warmly, naming the specific thing that deserves it. No generic praise.',
+}
+
+function angleBlock(angle: CommentAngle, onX: boolean): string[] {
+  if (angle === 'auto') return []
+  const label = COMMENT_ANGLES.find((a) => a.id === angle)?.label ?? angle
+  return [
+    `<requested_angle name="${label}">`,
+    `  ${ANGLE_INSTRUCTIONS[angle]}`,
+    `  The user picked this angle themselves, so always write the ${onX ? 'reply' : 'comment'}: do not answer SKIP.`,
+    '</requested_angle>',
+    '',
+  ]
+}
+
 /** Build the structured user prompt from the extracted post + persona (spec template). */
-export function buildUserPrompt(post: PostData, persona: Persona): string {
+export function buildUserPrompt(
+  post: PostData,
+  persona: Persona,
+  angle: CommentAngle = 'auto',
+): string {
   const hashtags =
     post.hashtags.length > 0
       ? escapeForPrompt(post.hashtags.map((h) => `#${h}`).join(' '))
@@ -91,6 +119,7 @@ export function buildUserPrompt(post: PostData, persona: Persona): string {
     '</commenter_persona>',
     '',
     ...voiceSamplesBlock(persona.voiceSamples),
+    ...angleBlock(angle, onX),
     `Output: only the ${onX ? 'reply' : 'comment'} text. No preamble. No quotes around it. No 'Here's a ${onX ? 'reply' : 'comment'}:'.`,
   ].join('\n')
 }

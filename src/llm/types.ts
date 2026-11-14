@@ -57,6 +57,17 @@ export const SettingsSchema = z.object({
   streaming: z.boolean().default(true).catch(true),
   autoExpandSeeMore: z.boolean().default(true).catch(true),
   debug: z.boolean().default(false).catch(false),
+
+  // ----- How Quip appears (options page) -----
+  /** pill: Quip in the box (default). chips: angle chips under the box. shortcut: keyboard only. */
+  entryStyle: z.enum(['pill', 'chips', 'shortcut']).default('pill').catch('pill'),
+  /** The angle a plain click or the shortcut uses. `auto` lets the skill choose. */
+  defaultAngle: z
+    .enum(['auto', 'insight', 'question', 'experience', 'congrats'])
+    .default('auto')
+    .catch('auto'),
+  /** Show the small arrow on the pill that opens the angle menu. */
+  showAngleMenu: z.boolean().default(true).catch(true),
 })
 
 export type Settings = z.infer<typeof SettingsSchema>

@@ -11,7 +11,7 @@ import {
   couldBeSkipPrefix,
   isSkipResponse,
 } from '@/shared/messages'
-import type { PostData } from '@/shared/types'
+import type { CommentAngle, PostData } from '@/shared/types'
 import { getSettings } from '@/storage/storage'
 
 /** A request that has not finished after this long is cancelled with a clear error. */
@@ -51,7 +51,7 @@ chrome.runtime.onConnect.addListener((port) => {
     if (msg.type === 'start') {
       if (started) return
       started = true
-      void runGeneration(msg.post, controller, send)
+      void runGeneration(msg.post, msg.angle, controller, send)
     }
   })
 
@@ -60,6 +60,7 @@ chrome.runtime.onConnect.addListener((port) => {
 
 async function runGeneration(
   post: PostData,
+  angle: CommentAngle | undefined,
   controller: AbortController,
   send: (msg: GeneratePortResponse) => void,
 ): Promise<void> {
@@ -82,7 +83,7 @@ async function runGeneration(
   }
 
   const systemPrompt = resolveSystemPrompt(settings, post.platform)
-  const userPrompt = buildUserPrompt(post, settings.persona)
+  const userPrompt = buildUserPrompt(post, settings.persona, angle ?? settings.defaultAngle)
 
   // SKIP guard: hold output until we know the model isn't returning the SKIP
   // sentinel, so we never flash "SKIP" into the comment box.

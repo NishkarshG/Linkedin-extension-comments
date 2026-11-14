@@ -32,3 +32,6 @@ coverage/
 
 # explainer video (Remotion project, models, renders)
 video/
+
+# Chrome package keys
+*.pem

@@ -1,7 +1,7 @@
 // Typed message protocol between content script, background worker, and popup.
 // Pure types + constants only (imported type-only by the content script).
 
-import type { LlmErrorCode, PostData } from './types'
+import type { CommentAngle, LlmErrorCode, PostData } from './types'
 
 /** Long-lived port name used to stream a generated comment back to the content script. */
 export const GENERATE_PORT = 'inlineai:generate'
@@ -31,7 +31,14 @@ export function couldBeSkipPrefix(text: string): boolean {
 }
 
 /** Messages the content script sends over the generate port. */
-export type GeneratePortRequest = { type: 'start'; post: PostData } | { type: 'abort' }
+export type GeneratePortRequest =
+  | {
+      type: 'start'
+      post: PostData
+      /** The angle the user picked; omitted means the default angle from settings. */
+      angle?: CommentAngle
+    }
+  | { type: 'abort' }
 
 /** Messages the background worker streams back over the generate port. */
 export type GeneratePortResponse =
