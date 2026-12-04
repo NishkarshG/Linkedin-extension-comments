@@ -34,7 +34,7 @@
     <p class="lede">Click into any comment box, press the pill, and get a reply in your own voice. You read it, edit it, and post it yourself.</p>
     <a class="cta" data-store-link href="#">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 8h9M8.5 14 4 6.5M15.5 14 11 21.8" stroke="currentColor" stroke-width="2" fill="none"/></svg>
-      Add to Chrome, it's free
+      <span data-cta-label>Get it free on GitHub</span>
     </a>
   </section>
 
@@ -64,18 +64,15 @@
 </footer>
 
 <script>
-  // Set this once the store listing is live.
+  // Set this once the store listing is live. Until then the button sends
+  // people to the install steps in the GitHub README.
   const STORE_URL = ''
+  const GITHUB_INSTALL_URL = 'https://github.com/NishkarshG/Linkedin-extension-comments#install'
   for (const a of document.querySelectorAll('[data-store-link]')) {
-    if (STORE_URL) {
-      a.href = STORE_URL
-      a.target = '_blank'
-      a.rel = 'noreferrer'
-    } else {
-      a.setAttribute('aria-disabled', 'true')
-      a.title = 'Coming soon to the Chrome Web Store'
-      a.addEventListener('click', (e) => e.preventDefault())
-    }
+    a.href = STORE_URL || GITHUB_INSTALL_URL
+    a.target = '_blank'
+    a.rel = 'noopener'
+    if (STORE_URL) a.querySelector('[data-cta-label]').textContent = "Add to Chrome, it's free"
   }
 
   // Show the video once demo.mp4 exists; until then, the placeholder stays.
