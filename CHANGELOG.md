@@ -6,8 +6,17 @@ All notable changes to this project are documented here. This project adheres to
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04
+
 ### Added
 
+- **Quip**, the InlineAI mascot, on the pill, the popup and a redesigned settings page with a sidebar (Home setup checklist, AI and key, Your voice, On LinkedIn and X, Privacy, Advanced).
+- **Comment angles:** an arrow on the pill opens a menu to add insight, ask a question, share experience or congratulate. A default angle can be set in settings.
+- **Expand and polish:** words typed in the box are treated as notes and expanded into a full comment, or kept and only polished. Clicking again rewrites from the same notes.
+- **Writing styles:** six built-in styles plus up to 12 saved custom styles, picked from the popup or settings.
+- **Length:** let Quip decide, short, medium, long or a custom word limit.
+- **How Quip appears:** pill (default), angle chips under the box, or keyboard shortcut only.
+- **Skip reasons:** a skipped post says why (spam, engagement bait, sensitive topic) and offers **Write anyway**. Skipping can be turned off.
 - X (Twitter) support on `x.com` and `twitter.com`: the pill appears in the reply box under a post and in the reply dialog, never in the new-post box or direct messages.
 - A dedicated X skill prompt (`src/skills/x-skill.md`): short, conversational replies that never exceed 280 characters.
 - A separate custom system prompt for X, and a LinkedIn / X switch for the skill viewer in the options page.

@@ -4,7 +4,7 @@ import {
   type GeneratePortResponse,
   type RuntimeMessage,
 } from '@/shared/messages'
-import type { PostData } from '@/shared/types'
+import type { CommentAngle, DraftMode, EntryStyle, PostData, UserDraft } from '@/shared/types'
 import { InlineButton } from './button'
 import { debugLog, isExtractable, setDebug } from './linkedin-dom'
 import { type PlatformAdapter, platformFor } from './platform'
@@ -23,6 +23,51 @@ let platform: PlatformAdapter
 
 const button = new InlineButton()
 button.onClick(() => void handleClick())
+button.onAngle((angle) => void handleClick(angle))
+button.onDraftAction((mode) => void handleClick(undefined, mode))
+button.onWriteAnyway(() => void handleClick(undefined, undefined, true))
+
+/** The "How Quip appears" settings, kept in sync with storage. */
+interface Prefs {
+  entryStyle: EntryStyle
+  showAngleMenu: boolean
+}
+let prefs: Prefs = { entryStyle: 'pill', showAngleMenu: true }
+
+function readPrefs(raw: unknown): Prefs {
+  const s = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
+  const style = s.entryStyle
+  return {
+    entryStyle: style === 'chips' || style === 'shortcut' ? style : 'pill',
+    showAngleMenu: s.showAngleMenu !== false,
+  }
+}
+
+function applyPrefs(next: Prefs): void {
+  prefs = next
+  button.configure({
+    angleMenu: next.entryStyle === 'pill' && next.showAngleMenu,
+    chips: next.entryStyle === 'chips',
+  })
+  // Switching to keyboard-only hides an idle pill straight away.
+  if (next.entryStyle === 'shortcut' && button.getState() !== 'loading') button.hide()
+}
+
+function watchPrefs(): void {
+  try {
+    chrome.storage.local
+      .get(SETTINGS_KEY)
+      .then((raw) => applyPrefs(readPrefs(raw[SETTINGS_KEY])))
+      .catch(() => {})
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === 'local' && changes[SETTINGS_KEY]) {
+        applyPrefs(readPrefs(changes[SETTINGS_KEY].newValue))
+      }
+    })
+  } catch {
+    /* extension context gone; keep defaults */
+  }
+}
 
 /** One in-flight generation. */
 interface Session {
@@ -73,6 +118,8 @@ function onFocusIn(e: FocusEvent): void {
   if (!platform.isInScope()) return
   const input = platform.commentInputFrom(e.target)
   if (!input) return
+  // Keyboard-only mode: Quip appears only once the shortcut is pressed.
+  if (prefs.entryStyle === 'shortcut') return
   showButtonFor(input)
 }
 
@@ -154,7 +201,46 @@ function extensionContextLost(): boolean {
 
 const RELOAD_MESSAGE = 'InlineAI was updated. Refresh this page to use it.'
 
-async function handleClick(): Promise<void> {
+/** True when the box holds words the user typed, not a comment we wrote. */
+function isUserDraft(target: HTMLElement): boolean {
+  const typed = platform.draftText(target)
+  return typed.length > 0 && typed !== normalizeText(lastInserted.get(target))
+}
+
+/**
+ * The notes each comment was expanded or polished from. Clicking again works
+ * from the same notes, so the user's words are never lost to a bad first try.
+ */
+const draftSource = new WeakMap<HTMLElement, UserDraft>()
+
+/** What to send about the box's current text: the user's words, or nothing. */
+function draftFor(target: HTMLElement, mode?: DraftMode): UserDraft | undefined {
+  const typed = platform.draftText(target)
+  if (typed.length === 0) {
+    draftSource.delete(target)
+    return undefined
+  }
+  if (isUserDraft(target)) {
+    const draft: UserDraft = { text: typed, mode: mode ?? 'expand' }
+    draftSource.set(target, draft)
+    return draft
+  }
+  // Our own comment is in the box: redo it from the notes it came from, if any.
+  const source = draftSource.get(target)
+  return source && mode ? { ...source, mode } : source
+}
+
+/**
+ * Write a comment. `angle` comes from the angle menu or a chip; omitted uses the
+ * default. With the user's own words in the box, they are expanded (the default)
+ * or polished (`mode`) instead of being replaced.
+ */
+async function handleClick(
+  angle?: CommentAngle,
+  mode?: DraftMode,
+  /** "Write anyway" after a skip: the model must write this time. */
+  noSkip = false,
+): Promise<void> {
   const target = button.getTarget()
   if (!target) return
 
@@ -169,12 +255,8 @@ async function handleClick(): Promise<void> {
     return
   }
 
-  // Never silently overwrite something the user typed themselves.
-  const draft = platform.draftText(target)
-  const ours = lastInserted.get(target)
-  if (draft.length > 0 && draft !== normalizeText(ours)) {
-    if (!window.confirm('Replace your draft with an AI comment?')) return
-  }
+  // The user's own words are the starting point, never thrown away.
+  const draft = draftFor(target, mode)
 
   button.setState('loading')
   try {
@@ -197,7 +279,7 @@ async function handleClick(): Promise<void> {
       button.showError("Couldn't read the post. Please report this")
       return
     }
-    startGeneration(target, post)
+    startGeneration(target, post, { angle, draft, noSkip })
   } catch (err) {
     debugLog('handleClick error:', err)
     button.showError(extensionContextLost() ? RELOAD_MESSAGE : 'Something went wrong. Try again.')
@@ -208,7 +290,11 @@ function normalizeText(text: string | undefined): string {
   return (text ?? '').replace(/\s+/g, ' ').trim()
 }
 
-function startGeneration(target: HTMLElement, post: PostData): void {
+function startGeneration(
+  target: HTMLElement,
+  post: PostData,
+  request: { angle?: CommentAngle; draft?: UserDraft; noSkip?: boolean } = {},
+): void {
   endSession(true) // never run two requests at once
 
   const port = chrome.runtime.connect({ name: GENERATE_PORT })
@@ -243,8 +329,7 @@ function startGeneration(target: HTMLElement, post: PostData): void {
       }
       case 'skip': {
         endSession(false)
-        button.setState('default')
-        button.showInfo('Not worth a comment')
+        button.showSkip(msg.reason ?? 'other')
         break
       }
       case 'error': {
@@ -252,7 +337,7 @@ function startGeneration(target: HTMLElement, post: PostData): void {
         button.showError(msg.message)
         if (msg.code === 'no_api_key' || msg.code === 'no_permission') {
           chrome.runtime
-            .sendMessage({ type: 'OPEN_SETTINGS' } satisfies RuntimeMessage)
+            .sendMessage({ type: 'OPEN_SETTINGS', page: 'ai' } satisfies RuntimeMessage)
             .catch(() => {})
         }
         break
@@ -269,7 +354,7 @@ function startGeneration(target: HTMLElement, post: PostData): void {
     )
   })
 
-  const startMsg: GeneratePortRequest = { type: 'start', post }
+  const startMsg: GeneratePortRequest = { type: 'start', post, ...request }
   port.postMessage(startMsg)
 }
 
@@ -394,6 +479,8 @@ function throttle(fn: () => void, ms: number): () => void {
 
 function init(adapter: PlatformAdapter): void {
   platform = adapter
+  button.setDraftChecker(isUserDraft)
+  watchPrefs()
   document.addEventListener('focusin', onFocusIn, true)
   document.addEventListener('click', onDocClick, true)
   document.addEventListener('keydown', onKeyDown, true)

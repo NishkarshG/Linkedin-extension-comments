@@ -1,37 +1,62 @@
 import type { Config } from 'tailwindcss'
+import animate from 'tailwindcss-animate'
 
-// Design tokens transcribed from the spec's ui_design_direction.
+// shadcn/ui theme. Colours are CSS variables defined in src/popup/styles.css
+// (light + dark), so every component follows the Quip violet palette.
 // Tailwind only scans the popup + options surfaces; the content script never
 // uses Tailwind (it ships scoped CSS inside a Shadow DOM instead).
 export default {
-  content: ['./src/popup/**/*.{ts,tsx,html}', './src/options/**/*.{ts,tsx,html}'],
+  content: [
+    './src/popup/**/*.{ts,tsx,html}',
+    './src/options/**/*.{ts,tsx,html}',
+    './src/components/**/*.{ts,tsx}',
+  ],
   darkMode: 'media',
   theme: {
     extend: {
       colors: {
-        canvas: {
-          DEFAULT: '#FAFAF7',
-          dark: '#0E0E0C',
+        border: 'hsl(var(--border))',
+        input: 'hsl(var(--input))',
+        ring: 'hsl(var(--ring))',
+        background: 'hsl(var(--background))',
+        foreground: 'hsl(var(--foreground))',
+        primary: {
+          DEFAULT: 'hsl(var(--primary))',
+          foreground: 'hsl(var(--primary-foreground))',
         },
-        ink: {
-          DEFAULT: '#1B1B18',
-          dark: '#ECECE6',
+        secondary: {
+          DEFAULT: 'hsl(var(--secondary))',
+          foreground: 'hsl(var(--secondary-foreground))',
+        },
+        destructive: {
+          DEFAULT: 'hsl(var(--destructive))',
+          foreground: 'hsl(var(--destructive-foreground))',
+        },
+        success: {
+          DEFAULT: 'hsl(var(--success))',
+          foreground: 'hsl(var(--success-foreground))',
         },
         muted: {
-          DEFAULT: '#6F6F68',
-          dark: '#8E8E84',
-        },
-        line: {
-          DEFAULT: '#E5E5DE',
-          dark: '#2A2A26',
+          DEFAULT: 'hsl(var(--muted))',
+          foreground: 'hsl(var(--muted-foreground))',
         },
         accent: {
-          DEFAULT: '#2563EB',
-          hover: '#1D4FD7',
+          DEFAULT: 'hsl(var(--accent))',
+          foreground: 'hsl(var(--accent-foreground))',
         },
-        danger: {
-          DEFAULT: '#DC2626',
+        popover: {
+          DEFAULT: 'hsl(var(--popover))',
+          foreground: 'hsl(var(--popover-foreground))',
         },
+        card: {
+          DEFAULT: 'hsl(var(--card))',
+          foreground: 'hsl(var(--card-foreground))',
+        },
+      },
+      borderRadius: {
+        lg: 'var(--radius)',
+        md: 'calc(var(--radius) - 2px)',
+        sm: 'calc(var(--radius) - 4px)',
       },
       fontFamily: {
         sans: [
@@ -45,22 +70,27 @@ export default {
         ],
         mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
-      fontSize: {
-        xs: ['12px', '16px'],
-        sm: ['13px', '18px'],
-        base: ['14px', '20px'],
-        lg: ['16px', '24px'],
-        xl: ['20px', '28px'],
+      keyframes: {
+        'quip-blink': {
+          '0%, 92%, 100%': { transform: 'scaleY(1)' },
+          '95%': { transform: 'scaleY(0.1)' },
+        },
+        'quip-float': {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-3px)' },
+        },
+        'quip-wave': {
+          '0%, 60%, 100%': { transform: 'rotate(0deg)' },
+          '10%, 30%': { transform: 'rotate(-8deg)' },
+          '20%, 40%': { transform: 'rotate(8deg)' },
+        },
       },
-      borderRadius: {
-        DEFAULT: '8px',
-        card: '12px',
-        pill: '999px',
-      },
-      spacing: {
-        // 4px base unit is the default Tailwind scale; nothing to override.
+      animation: {
+        'quip-blink': 'quip-blink 4.5s infinite',
+        'quip-float': 'quip-float 3.2s ease-in-out infinite',
+        'quip-wave': 'quip-wave 2.8s ease-in-out infinite',
       },
     },
   },
-  plugins: [],
+  plugins: [animate],
 } satisfies Config

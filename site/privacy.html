@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy · InlineAI</title>
+<meta name="description" content="InlineAI collects nothing. Your key and settings stay in your browser, and posts go only to the AI provider you choose.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="site.css?v=4">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./" aria-label="InlineAI home">
+    <svg viewBox="0 0 120 120" width="36" height="36" aria-hidden="true" focusable="false" style="overflow:visible;display:block"><style>.qb{animation:qb 4.5s infinite;transform-box:fill-box;transform-origin:center}@keyframes qb{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}.qd{animation:qd 1s infinite;transform-box:fill-box}.qd2{animation-delay:.15s}.qd3{animation-delay:.3s}@keyframes qd{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-9px)}}.qs{animation:qs 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes qs{0%,100%{transform:scale(1)}50%{transform:scale(.65) rotate(20deg)}}.qa{animation:qa 2.2s infinite;transform-box:fill-box;transform-origin:center bottom}@keyframes qa{0%,70%,100%{transform:translateX(0) rotate(0)}74%{transform:translateX(-4px) rotate(-3deg)}78%{transform:translateX(4px) rotate(3deg)}82%{transform:translateX(-3px) rotate(-2deg)}86%{transform:translateX(2px)}}@media (prefers-reduced-motion:reduce){.qb,.qd,.qs,.qa{animation:none}}</style><path d="M30 20H90C105 20 112 28 112 43V65C112 80 105 88 90 88H54L36 103C33 105.5 29.5 103.5 30.5 100L34 88H30C15 88 8 80 8 65V43C8 28 15 20 30 20Z" fill="#5B4FE9"/><path d="M112 52V65C112 80 105 88 90 88H54L50 91.5C60 84 96 86 104 70C109 61 110 56 112 52Z" fill="#4337C9"/><rect x="18" y="28" width="22" height="7" rx="3.5" fill="#fff" opacity=".28"/><g class="qb"><ellipse cx="46" cy="52" rx="8" ry="10.5" fill="#fff"/><ellipse cx="74" cy="52" rx="8" ry="10.5" fill="#fff"/><circle cx="48" cy="55" r="4.6" fill="#1E1A4D"/><circle cx="76" cy="55" r="4.6" fill="#1E1A4D"/><circle cx="49.6" cy="53" r="1.6" fill="#fff"/><circle cx="77.6" cy="53" r="1.6" fill="#fff"/></g><ellipse cx="33" cy="68" rx="6" ry="3.5" fill="#FF8FB1" opacity=".8"/><ellipse cx="87" cy="68" rx="6" ry="3.5" fill="#FF8FB1" opacity=".8"/><path d="M54 70Q60 75 66 70" stroke="#1E1A4D" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+    <span>InlineAI</span>
+  </a>
+  <a class="ghost" href="./">Back to home</a>
+</header>
+
+<main class="doc">
+  <h1>Privacy</h1>
+  <p>Last updated 14 November 2026.</p>
+  <p><strong>The short version: InlineAI collects nothing.</strong> We have no server, no accounts and no analytics. Everything the extension keeps stays in your browser.</p>
+
+  <h2>What stays in your browser</h2>
+  <p>Your AI key, your settings, your profile and voice notes, and your writing styles are saved in Chrome's local storage on this computer. They are never synced to your Google account and never sent to us. Removing the extension deletes all of it, and Remove key in settings deletes the key.</p>
+
+  <h2>What is sent, and where</h2>
+  <p>Only when you ask for a comment, InlineAI sends that post (its text, author name and headline), any notes you typed, and your profile and style to <strong>the one AI provider you chose</strong>, such as OpenAI, Anthropic, Google, OpenRouter or Groq, using your key. If you use a local model through Ollama, nothing leaves your computer. That provider's own privacy policy covers what it does with the request.</p>
+  <p>Chrome enforces this: the extension's manifest only lets it contact those providers, so it cannot send anything anywhere else.</p>
+
+  <h2>What we never do</h2>
+  <ul>
+    <li>Collect, store, sell or share your data.</li>
+    <li>Send anything while you just browse. A post is sent only when you ask for a comment.</li>
+    <li>Post, like or follow anything for you. You always post yourself.</li>
+  </ul>
+
+  <h2>Questions</h2>
+  <p>The code is open source, so you can check all of this yourself. Questions are welcome as an issue on <a href="https://github.com/NishkarshG/Linkedin-extension-comments/issues" target="_blank" rel="noreferrer">GitHub</a>.</p>
+</main>
+
+<footer class="foot">
+  <span>InlineAI</span>
+  <nav>
+    <a href="./">Home</a>
+    <a href="https://github.com/NishkarshG/Linkedin-extension-comments" target="_blank" rel="noreferrer">GitHub</a>
+  </nav>
+</footer>
+</body>
+</html>

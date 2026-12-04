@@ -6,11 +6,17 @@
   --ia-bg: #ffffff;
   --ia-fg: #1b1b18;
   --ia-muted: #6f6f68;
-  --ia-border: #e5e5de;
-  --ia-accent: #2563eb;
-  --ia-accent-hover: #1d4fd7;
-  --ia-danger: #dc2626;
+  --ia-border: #dcd9f7;
+  --ia-accent: #5b4fe9;
+  --ia-accent-hover: #4337c9;
+  --ia-accent-soft: #f3f2fe;
+  --ia-danger: #e5484d;
+  --ia-danger-soft: #fdeced;
+  --ia-success: #0f8a64;
   --ia-shadow: 0 1px 2px rgba(16, 16, 12, 0.08), 0 4px 12px rgba(16, 16, 12, 0.06);
+  --ia-hint-bg: #f3f3f1;
+  --ia-hint-fg: #77776f;
+  --ia-hint-border: #e4e3de;
   all: initial;
 }
 
@@ -18,10 +24,17 @@
   --ia-bg: #1d2226;
   --ia-fg: #ececea;
   --ia-muted: #a5a5a0;
-  --ia-border: #38393c;
-  --ia-accent: #5b8def;
-  --ia-accent-hover: #79a3f5;
+  --ia-border: #3d3a6b;
+  --ia-accent: #8f87ff;
+  --ia-accent-hover: #a9a3ff;
+  --ia-accent-soft: #23214a;
+  --ia-danger: #f0686c;
+  --ia-danger-soft: #3a1618;
+  --ia-success: #4cc9a0;
   --ia-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --ia-hint-bg: #2a2f34;
+  --ia-hint-fg: #a5a5a0;
+  --ia-hint-border: #3a4046;
 }
 
 .wrap {
@@ -34,14 +47,15 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
-  padding: 0 12px;
+  height: 30px;
+  padding: 0 12px 0 7px;
   border-radius: 999px;
   border: 1px solid var(--ia-border);
   background: var(--ia-bg);
   color: var(--ia-fg);
   font-size: 13px;
   font-weight: 600;
+  letter-spacing: -0.005em;
   line-height: 1;
   cursor: pointer;
   box-shadow: var(--ia-shadow);
@@ -60,6 +74,7 @@
 .pill:hover {
   transform: translateY(-1px);
   border-color: var(--ia-accent);
+  background: var(--ia-accent-soft);
   color: var(--ia-accent);
 }
 
@@ -74,13 +89,31 @@
 
 .pill .icon {
   display: inline-flex;
-  width: 14px;
-  height: 14px;
-  color: var(--ia-accent);
+  width: 18px;
+  height: 18px;
+  transition: transform 160ms ease;
 }
 
 .pill:hover .icon {
-  color: var(--ia-accent);
+  transform: rotate(-8deg) scale(1.08);
+}
+
+/* Quip pops when a comment lands */
+.pill[data-mood="happy"] .icon {
+  animation: ia-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pill[data-mood="happy"] {
+  border-color: var(--ia-success);
+}
+
+@keyframes ia-pop {
+  0% {
+    transform: scale(0.6);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .pill .label {
@@ -89,7 +122,7 @@
 
 /* compact: icon only, used once the comment box has text */
 .pill.compact {
-  width: 28px;
+  width: 30px;
   padding: 0;
   justify-content: center;
 }
@@ -98,35 +131,31 @@
   display: none;
 }
 
+/* expand: the box holds the user's own notes, so the pill offers to expand them */
+.pill.compact.expand,
+.wrap.split .pill.compact.expand {
+  width: auto;
+  padding: 0 10px 0 6px;
+  border-color: var(--ia-accent);
+  color: var(--ia-accent);
+}
+
+.pill.compact.expand .label {
+  display: inline;
+}
+
 /* loading */
 .pill[data-state="loading"] {
   cursor: progress;
-  color: var(--ia-muted);
-  border-color: var(--ia-border);
-}
-
-.pill[data-state="loading"] .icon {
-  color: var(--ia-muted);
-}
-
-.spinner {
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--ia-border);
-  border-top-color: var(--ia-accent);
-  border-radius: 50%;
-  animation: ia-spin 800ms linear infinite;
-}
-
-@keyframes ia-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  color: var(--ia-accent);
+  border-color: var(--ia-accent);
+  background: var(--ia-accent-soft);
 }
 
 /* error */
 .pill[data-state="error"] {
   border-color: var(--ia-danger);
+  background: var(--ia-danger-soft);
   color: var(--ia-danger);
 }
 
@@ -183,15 +212,289 @@
   transform: translateY(0);
 }
 
+/* Skip notice: the reason plus a "Write anyway" button */
+.tooltip.interactive {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: 300px;
+}
+
+.tooltip.interactive.show {
+  pointer-events: auto;
+}
+
+.skip-reason {
+  display: grid;
+  gap: 2px;
+}
+
+.skip-why {
+  display: none;
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.tooltip.interactive:hover .skip-why {
+  display: block;
+}
+
+/* Hover hint: a quiet grey shortcut above the pill, in place of the browser tooltip */
+.hint {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  padding: 3px 6px;
+  border: 1px solid var(--ia-hint-border);
+  border-radius: 6px;
+  background: var(--ia-hint-bg);
+  color: var(--ia-hint-fg);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.hint.show {
+  opacity: 1;
+}
+
+.hint kbd {
+  font: inherit;
+  letter-spacing: 0.02em;
+}
+
+.skip-anyway {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.skip-anyway:hover {
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.skip-anyway:focus-visible {
+  outline: 2px solid var(--ia-accent);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pill,
+  .group,
+  .hint,
   .tooltip {
     transition: none;
   }
-  .spinner {
-    animation-duration: 1600ms;
-  }
-  .pill.shake {
+  .pill.shake,
+  .pill[data-mood="happy"] .icon {
     animation: none;
   }
+}
+
+/* ------------------------------------------------------------------------ */
+/* Split pill: main half writes, the arrow half opens the angle menu        */
+/* ------------------------------------------------------------------------ */
+
+[hidden] {
+  display: none !important;
+}
+
+.group {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.wrap.split .pill {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* The two halves lift together, so the pill never looks split apart on hover. */
+.group {
+  transition: transform 120ms ease;
+}
+
+.wrap.split .pill:hover,
+.wrap.split .pill:active {
+  transform: translateY(0);
+}
+
+.wrap.split .group:hover {
+  transform: translateY(-1px);
+}
+
+.wrap.split .group:active {
+  transform: translateY(0);
+}
+
+/* The hovered half's violet border sits on top of the shared seam. */
+.pill,
+.more {
+  position: relative;
+}
+
+.pill:hover,
+.more:hover,
+.more[aria-expanded="true"],
+.pill:focus-visible,
+.more:focus-visible {
+  z-index: 1;
+}
+
+.wrap.split .pill.compact {
+  width: 30px;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 30px;
+  padding: 0;
+  margin-left: -1px;
+  border: 1px solid var(--ia-border);
+  border-radius: 0 999px 999px 0;
+  background: var(--ia-bg);
+  color: var(--ia-muted);
+  cursor: pointer;
+  box-shadow: var(--ia-shadow);
+  font: inherit;
+  transition: color 120ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+.more:hover,
+.more[aria-expanded="true"] {
+  color: var(--ia-accent);
+  background: var(--ia-accent-soft);
+  border-color: var(--ia-accent);
+}
+
+.more:focus-visible {
+  outline: 2px solid var(--ia-accent);
+  outline-offset: 2px;
+}
+
+.wrap[data-state="loading"] .more,
+.wrap[data-state="error"] .more {
+  display: none;
+}
+
+.wrap[data-state="loading"] .pill,
+.wrap[data-state="error"] .pill {
+  border-radius: 999px;
+}
+
+/* Angle menu */
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  display: grid;
+  gap: 2px;
+  min-width: 232px;
+  padding: 6px;
+  border: 1px solid var(--ia-border);
+  border-radius: 12px;
+  background: var(--ia-bg);
+  box-shadow: 0 8px 24px rgba(16, 16, 12, 0.16), 0 2px 6px rgba(16, 16, 12, 0.08);
+}
+
+.menu-item {
+  display: grid;
+  gap: 1px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ia-fg);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+  outline: none;
+  background: var(--ia-accent-soft);
+}
+
+.menu-section {
+  display: grid;
+  gap: 2px;
+}
+
+.menu-label {
+  margin-top: 4px;
+  padding: 8px 10px 2px;
+  border-top: 1px solid var(--ia-border);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ia-muted);
+}
+
+.menu-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.menu-hint {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ia-muted);
+}
+
+/* Chips row under the comment box */
+.chips {
+  position: absolute;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: "Inter Tight", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.chip {
+  height: 26px;
+  padding: 0 11px;
+  border: 1px solid var(--ia-border);
+  border-radius: 999px;
+  background: var(--ia-bg);
+  color: var(--ia-accent);
+  font: 600 12px / 1 inherit;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: var(--ia-shadow);
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.chip:hover {
+  background: var(--ia-accent-soft);
+  border-color: var(--ia-accent);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--ia-accent);
+  outline-offset: 2px;
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: progress;
 }
