@@ -10,7 +10,7 @@ interface Props {
 
 /** Quick picks. 0 is "let Quip decide". */
 export const LENGTH_PRESETS = [
-  { words: 0, label: 'Let Quip decide', hint: 'Usually 5 to 25 words' },
+  { words: 0, label: 'Let InlineAI decide', hint: 'Usually 5 to 25 words' },
   { words: 15, label: 'Short', hint: 'About 15 words' },
   { words: 30, label: 'Medium', hint: 'About 30 words' },
   { words: 60, label: 'Long', hint: 'About 60 words' },
@@ -108,14 +108,14 @@ export function LengthSettings({ settings, update }: Props) {
           value={sliderValue}
           onChange={(e) => update({ wordLimit: Number(e.target.value) })}
           className={cn('w-full accent-primary', !custom && 'opacity-50')}
-          aria-valuetext={custom ? `${limit} words` : 'Let Quip decide'}
+          aria-valuetext={custom ? `${limit} words` : 'Let InlineAI decide'}
         />
         <div className="flex justify-between text-[11px] text-muted-foreground">
           <span>{WORD_LIMIT_MIN}</span>
           <span>{WORD_LIMIT_MAX}</span>
         </div>
         <p className="text-[11px] text-muted-foreground">
-          A maximum, not a target. Quip still writes less when the post only needs a line.
+          A maximum, not a target. InlineAI still writes less when the post only needs a line.
         </p>
       </div>
 
@@ -191,7 +191,7 @@ export function LengthSettings({ settings, update }: Props) {
             (overX
               ? `. Over X's ${X_CHAR_LIMIT}-character limit, so replies on X are kept under it automatically.`
               : ` of X's ${X_CHAR_LIMIT}.`)}
-          {!custom && ' A typical comment when Quip decides.'}
+          {!custom && ' A typical comment when InlineAI decides.'}
         </p>
       </div>
     </div>

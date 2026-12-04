@@ -413,7 +413,7 @@ function VoicePage({ settings, update }: Pick<PageProps, 'settings' | 'update'>)
         </Section>
         <Section
           title="Length"
-          description="The longest a comment can be. Quip still writes less when a post needs less."
+          description="The longest a comment can be. InlineAI still writes less when a post needs less."
         >
           <LengthSettings settings={settings} update={update} />
         </Section>
@@ -434,10 +434,10 @@ function OnPagePage({ settings, update }: Pick<PageProps, 'settings' | 'update'>
             post, like or follow for you.
           </QuipSays>
         }
-        description="How Quip shows up in comment boxes, and what it does when you click."
+        description="How InlineAI shows up in comment boxes, and what it does when you click."
       />
       <div className="space-y-5">
-        <Section title="How Quip appears">
+        <Section title="How InlineAI appears">
           <EntrySettings settings={settings} update={update} />
           <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
             Shortcut in any comment or reply box: <Kbd>Alt</Kbd>+<Kbd>Shift</Kbd>+<Kbd>W</Kbd>
@@ -447,7 +447,7 @@ function OnPagePage({ settings, update }: Pick<PageProps, 'settings' | 'update'>
           <ToggleRow
             id="opt-skip"
             label="Skip spam and bait posts"
-            description="Quip won’t write under spam, scams or engagement bait, and tells you why. “Write anyway” is always there."
+            description="InlineAI won’t write under spam, scams or engagement bait, and tells you why. “Write anyway” is always there."
             checked={settings.skipLowValue}
             onChange={(skipLowValue) => update({ skipLowValue })}
           />

@@ -60,7 +60,7 @@ const STYLES: Array<{
   {
     id: 'pill',
     title: 'Pill in the box',
-    body: 'Quip appears in the corner when you click into a comment box. One click writes; the arrow lets you pick an angle.',
+    body: 'The pill appears in the corner when you click into a comment box. One click writes; the arrow lets you pick an angle.',
     badge: 'Default',
     preview: (arrow) => (
       <MiniBox>
@@ -119,7 +119,7 @@ export function EntrySettings({
         value={settings.entryStyle}
         onValueChange={(v) => update({ entryStyle: v as EntryStyle })}
         className="grid gap-3"
-        aria-label="How Quip appears in comment boxes"
+        aria-label="How InlineAI appears in comment boxes"
       >
         {STYLES.map((s) => {
           const id = `entry-${s.id}`
@@ -175,8 +175,8 @@ export function EntrySettings({
             </SelectContent>
           </Select>
           <p className="text-[11px] text-muted-foreground">
-            Also used by the keyboard shortcut. "Best fit" lets Quip choose, and can skip spam and
-            bait (see Helpful extras below).
+            Also used by the keyboard shortcut. "Best fit" lets InlineAI choose, and can skip spam
+            and bait (see Helpful extras below).
           </p>
         </div>
 

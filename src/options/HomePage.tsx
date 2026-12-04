@@ -60,7 +60,8 @@ function Step({
 
 function lengthLabel(words: number): string {
   const preset = LENGTH_PRESETS.find((p) => p.words === words)
-  if (preset) return words === 0 ? 'Length set by Quip' : `${preset.label}, about ${words} words`
+  if (preset)
+    return words === 0 ? 'Length set by InlineAI' : `${preset.label}, about ${words} words`
   return `Up to ${words} words`
 }
 
@@ -82,7 +83,7 @@ export function HomePage({ settings, go }: { settings: Settings; go: (p: Setting
         </h1>
         <p className="text-sm text-muted-foreground">
           {ready
-            ? 'Click into any comment box on LinkedIn or reply box on X, and Quip appears.'
+            ? 'Click into any comment box on LinkedIn or reply box on X, and the Write with AI pill appears.'
             : 'InlineAI writes with your own AI key. It takes about two minutes, and free keys work.'}
         </p>
       </div>
@@ -170,7 +171,7 @@ export function HomePage({ settings, go }: { settings: Settings; go: (p: Setting
           onClick={() => go('page')}
           className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
         >
-          Change how Quip appears <ArrowRight className="h-3 w-3" />
+          Change how InlineAI appears <ArrowRight className="h-3 w-3" />
         </button>
       </div>
     </div>

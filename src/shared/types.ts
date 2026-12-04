@@ -40,7 +40,7 @@ export const SKIP_REASONS: Record<SkipReason, { label: string; why: string }> = 
   },
   other: {
     label: 'Not worth a comment',
-    why: 'Quip found nothing genuine to add.',
+    why: 'InlineAI found nothing genuine to add.',
   },
 }
 
