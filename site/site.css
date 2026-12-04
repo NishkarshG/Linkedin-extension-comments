@@ -74,9 +74,17 @@ main {
   box-shadow: var(--shadow);
   transition: box-shadow 0.2s ease;
 }
+.links {
+  display: flex;
+  gap: 10px;
+}
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .ghost svg {
-  vertical-align: -2px;
-  margin-left: 2px;
+  flex-shrink: 0;
 }
 .ghost:hover {
   box-shadow: var(--shadow-hover);
