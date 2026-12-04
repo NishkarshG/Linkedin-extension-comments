@@ -9,9 +9,10 @@ import {
   type RuntimeMessage,
   type RuntimeResponse,
   couldBeSkipPrefix,
-  isSkipResponse,
+  parseSkip,
 } from '@/shared/messages'
-import type { PostData } from '@/shared/types'
+import { personaWithStyle, tokensForWordLimit } from '@/shared/styles'
+import type { CommentAngle, PostData, UserDraft } from '@/shared/types'
 import { getSettings } from '@/storage/storage'
 
 /** A request that has not finished after this long is cancelled with a clear error. */
@@ -51,7 +52,7 @@ chrome.runtime.onConnect.addListener((port) => {
     if (msg.type === 'start') {
       if (started) return
       started = true
-      void runGeneration(msg.post, controller, send)
+      void runGeneration(msg.post, msg.angle, msg.draft, msg.noSkip === true, controller, send)
     }
   })
 
@@ -60,6 +61,9 @@ chrome.runtime.onConnect.addListener((port) => {
 
 async function runGeneration(
   post: PostData,
+  angle: CommentAngle | undefined,
+  draft: UserDraft | undefined,
+  noSkip: boolean,
   controller: AbortController,
   send: (msg: GeneratePortResponse) => void,
 ): Promise<void> {
@@ -82,7 +86,14 @@ async function runGeneration(
   }
 
   const systemPrompt = resolveSystemPrompt(settings, post.platform)
-  const userPrompt = buildUserPrompt(post, settings.persona)
+  const { persona, style } = personaWithStyle(settings)
+  const allowSkip = settings.skipLowValue && !noSkip
+  const userPrompt = buildUserPrompt(post, persona, angle ?? settings.defaultAngle, {
+    wordLimit: settings.wordLimit,
+    samplesAreExamples: style.samplesAreExamples,
+    draft,
+    allowSkip,
+  })
 
   // SKIP guard: hold output until we know the model isn't returning the SKIP
   // sentinel, so we never flash "SKIP" into the comment box.
@@ -110,15 +121,30 @@ async function runGeneration(
   )
 
   try {
-    const provider = getProvider(settings, { onToken })
+    // A high word limit needs more room than the default token cap.
+    const maxOutputTokens =
+      settings.wordLimit > 0
+        ? Math.max(settings.maxOutputTokens, tokensForWordLimit(settings.wordLimit))
+        : settings.maxOutputTokens
+    const provider = getProvider(settings, { onToken, maxOutputTokens })
     const { text, truncated } = await provider.generateComment({
       systemPrompt,
       userPrompt,
       signal,
     })
 
-    if (isSkipResponse(text)) {
-      send({ type: 'skip' })
+    const skipReason = parseSkip(text)
+    if (skipReason) {
+      if (!allowSkip) {
+        // The user asked for a comment anyway and the model still declined.
+        send({
+          type: 'error',
+          code: 'refused',
+          message: 'The model would not write a comment for this post. Try an angle from the menu.',
+        })
+        return
+      }
+      send({ type: 'skip', reason: skipReason })
       return
     }
     if (text.length === 0) {
@@ -154,6 +180,9 @@ async function runGeneration(
   }
 }
 
+/** Must match OPEN_PAGE_KEY in src/options/useSettingsPage.ts. */
+const SETTINGS_PAGE_KEY = 'inlineai:settingsPage'
+
 // ---------------------------------------------------------------------------
 // One-shot runtime messages
 // ---------------------------------------------------------------------------
@@ -163,7 +192,11 @@ chrome.runtime.onMessage.addListener(
     if (sender.id !== chrome.runtime.id) return false
     const msg = raw as RuntimeMessage
     if (msg.type === 'OPEN_SETTINGS') {
-      void chrome.runtime.openOptionsPage()
+      // The settings page reads this once and jumps to that page (useSettingsPage).
+      const handoff = msg.page
+        ? chrome.storage.session.set({ [SETTINGS_PAGE_KEY]: msg.page }).catch(() => {})
+        : Promise.resolve()
+      void handoff.then(() => chrome.runtime.openOptionsPage())
       sendResponse({ ok: true })
       return false
     }

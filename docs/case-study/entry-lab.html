@@ -1,0 +1,577 @@
+<title>Quip Entry Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: a lab bench. Option switcher on top, the live LinkedIn prototype on the left,
+   the test guide (how to use, what to watch, measured results) on the right. */
+:root {
+  --bg: #f6f5fb;
+  --surface: #ffffff;
+  --ink: #191730;
+  --ink-soft: #5d5a78;
+  --line: #e3e1ef;
+  --violet: #5b4fe9;
+  --violet-strong: #4337c9;
+  --violet-wash: #efedfd;
+  --good: #0f8a64;
+  --bad: #c23238;
+  --li-bg: #f4f2ee;
+  --li-card: #ffffff;
+  --li-ink: #191919;
+  --li-muted: #666666;
+  --li-line: #e0dfdc;
+  --li-blue: #0a66c2;
+  --li-field: #8c8c8c;
+  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --font-li: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f0e17; --surface: #18172a; --ink: #edecf7; --ink-soft: #a29fbf; --line: #2c2a45;
+    --violet: #8f87ff; --violet-strong: #a9a3ff; --violet-wash: #24214a; --good: #4cc9a0; --bad: #f0686c;
+    --li-bg: #000000; --li-card: #1b1f23; --li-ink: #e9e9e9; --li-muted: #a0a0a0; --li-line: #38434f;
+    --li-blue: #71b7fb; --li-field: #6b7580;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f0e17; --surface: #18172a; --ink: #edecf7; --ink-soft: #a29fbf; --line: #2c2a45;
+  --violet: #8f87ff; --violet-strong: #a9a3ff; --violet-wash: #24214a; --good: #4cc9a0; --bad: #f0686c;
+  --li-bg: #000000; --li-card: #1b1f23; --li-ink: #e9e9e9; --li-muted: #a0a0a0; --li-line: #38434f;
+  --li-blue: #71b7fb; --li-field: #6b7580;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 22px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 700; line-height: 1.05; }
+h2 { font-size: 20px; font-weight: 700; }
+h3 { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); font-family: var(--font-body); }
+p { margin: 0; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+
+/* Header */
+.top { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.top .mark { width: 54px; height: 54px; flex: none; }
+.top .lede { color: var(--ink-soft); max-width: 62ch; margin-top: 6px; }
+
+/* Option switcher */
+.switch { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.opt {
+  text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 12px;
+  padding: 10px 12px; cursor: pointer; display: grid; gap: 2px; transition: border-color .15s, background .15s;
+}
+.opt:hover { border-color: var(--violet); }
+.opt[aria-selected="true"] { border-color: var(--violet); background: var(--violet-wash); box-shadow: inset 0 0 0 1px var(--violet); }
+.opt .k { font: 500 12px var(--font-mono); color: var(--violet-strong); }
+.opt .n { font-weight: 600; font-size: 14px; }
+.opt .d { font-size: 12px; color: var(--ink-soft); }
+.opt .rec { font: 600 10px var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--good); }
+
+/* Bench */
+.bench { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 880px) { .bench { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: grid; gap: 16px; min-width: 0; }
+
+/* Task bar */
+.task { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.task .q { font-size: 14px; min-width: 0; }
+.task .q b { font-weight: 600; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 500; cursor: pointer; }
+.btn:hover { border-color: var(--violet); color: var(--violet-strong); }
+.btn.primary { background: var(--violet); border-color: var(--violet); color: #fff; }
+.btn.primary:hover { background: var(--violet-strong); color: #fff; }
+.timer { font: 500 13px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.timer.live { color: var(--violet-strong); }
+
+/* LinkedIn mock */
+.stage { background: var(--li-bg); border-radius: 12px; padding: 16px; font-family: var(--font-li); color: var(--li-ink); }
+.post { background: var(--li-card); border: 1px solid var(--li-line); border-radius: 8px; overflow: visible; }
+.actor { display: flex; gap: 10px; padding: 12px 16px 0; }
+.av { width: 44px; height: 44px; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 600; font-size: 15px; background: #c7d7ee; color: #0a4a8c; }
+.av.me { width: 36px; height: 36px; background: #e3d9c6; }
+.who b { display: block; font-size: 14px; }
+.who span { font-size: 12px; color: var(--li-muted); }
+.body { padding: 10px 16px; font-size: 14px; line-height: 1.45; white-space: pre-line; }
+.body a { color: var(--li-blue); font-weight: 600; text-decoration: none; }
+.social { display: flex; justify-content: space-around; border-top: 1px solid var(--li-line); margin: 0 16px; padding: 6px 0; color: var(--li-muted); font-size: 13px; font-weight: 600; }
+.composer { display: flex; gap: 8px; padding: 10px 16px 14px; align-items: flex-start; }
+.col { flex: 1; min-width: 0; display: grid; gap: 8px; }
+.field { position: relative; border: 1px solid var(--li-field); border-radius: 20px; background: var(--li-card); display: flex; align-items: flex-start; }
+.field:focus-within { border-color: var(--li-ink); box-shadow: 0 0 0 1px var(--li-ink); }
+.editor { flex: 1; min-width: 0; min-height: 40px; padding: 9px 14px; outline: none; font-size: 14px; line-height: 1.45; }
+.editor:empty::before { content: attr(data-placeholder); color: var(--li-muted); pointer-events: none; }
+.post-btn { justify-self: start; border: 0; border-radius: 999px; padding: 4px 14px; font: 600 13px var(--font-li); background: var(--li-blue); color: #fff; }
+.post-btn:disabled { opacity: .4; }
+
+/* Shared pill */
+.qpill {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 7px; border-radius: 999px;
+  border: 1px solid #dcd9f7; background: #fff; color: #1f1f1f; font: 600 13px var(--font-li); cursor: pointer;
+  box-shadow: 0 1px 2px rgba(16,16,12,.08), 0 4px 12px rgba(16,16,12,.06); white-space: nowrap;
+  transition: transform .12s, border-color .12s, background .12s;
+}
+:root[data-theme="dark"] .qpill { background: #1d2226; color: #ececea; border-color: #3d3a6b; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .qpill { background: #1d2226; color: #ececea; border-color: #3d3a6b; } }
+.qpill:hover { transform: translateY(-1px); border-color: var(--violet); color: var(--violet-strong); }
+.qpill[data-state="loading"] { border-color: var(--violet); background: var(--violet-wash); color: var(--violet-strong); cursor: progress; }
+.qpill[data-state="done"] { border-color: var(--good); }
+.qpill.compact { width: 30px; padding: 0; justify-content: center; }
+.qpill.compact .lbl { display: none; }
+.qicon { display: inline-flex; width: 18px; height: 18px; }
+
+/* A: floating pill */
+.float { position: absolute; top: 5px; right: 6px; z-index: 3; }
+.float.outside { right: auto; left: calc(100% + 6px); }
+
+/* B: toolbar */
+.tools { display: flex; gap: 2px; padding: 5px 6px 0 0; align-items: center; }
+.tool { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; border: 0; background: transparent; cursor: pointer; color: var(--li-muted); position: relative; }
+.tool:hover { background: rgba(0,0,0,.07); }
+.tool.quip { background: var(--violet-wash); }
+.tool.quip[data-state="loading"] { box-shadow: 0 0 0 2px var(--violet); }
+.tip { position: absolute; bottom: calc(100% + 6px); right: -4px; background: var(--li-ink); color: var(--li-card); font: 500 12px var(--font-li); padding: 5px 8px; border-radius: 6px; white-space: nowrap; opacity: 0; transform: translateY(2px); pointer-events: none; transition: opacity .12s, transform .12s; }
+.tool:hover .tip, .tool:focus-visible .tip { opacity: 1; transform: none; }
+
+/* C: ghost hint */
+.ghost { position: absolute; left: 14px; right: 36px; top: 9px; color: #8d88c4; font-style: italic; font-size: 14px; pointer-events: none; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.kbd { font: 600 11px var(--font-mono); font-style: normal; border: 1px solid #cfcde6; border-radius: 4px; padding: 0 5px; color: var(--violet-strong); background: var(--violet-wash); }
+.ghost-quip { position: absolute; right: 8px; top: 10px; border: 0; background: transparent; padding: 0; cursor: pointer; opacity: .6; }
+.ghost-quip:hover { opacity: 1; }
+
+/* D: chips */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; font: 500 12px var(--font-li); padding: 5px 11px; border-radius: 999px; border: 1px solid #d6d2f6; background: var(--li-card); color: var(--violet-strong); cursor: pointer; }
+.chip:hover { background: var(--violet-wash); }
+.chip[aria-pressed="true"] { background: var(--violet); border-color: var(--violet); color: #fff; }
+
+/* A+D: split pill and menu */
+.split { display: inline-flex; }
+.split .qpill.main { border-top-right-radius: 0; border-bottom-right-radius: 0; padding-right: 10px; }
+.split .qpill.more { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 0; padding: 0 7px; }
+.menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 5; background: var(--li-card); border: 1px solid var(--li-line); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.14); padding: 6px; display: grid; min-width: 220px; }
+.menu button { text-align: left; border: 0; background: transparent; padding: 8px 10px; border-radius: 8px; font: 500 13px var(--font-li); color: var(--li-ink); cursor: pointer; display: grid; }
+.menu button span { font-weight: 400; font-size: 12px; color: var(--li-muted); }
+.menu button:hover, .menu button:focus-visible { background: var(--violet-wash); }
+
+/* Guide */
+.why { display: grid; gap: 6px; }
+.why p { color: var(--ink-soft); }
+.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; counter-increment: s; }
+.steps li::before { content: counter(s); width: 26px; height: 26px; border-radius: 50%; background: var(--violet-wash); color: var(--violet-strong); font: 500 12px var(--font-mono); display: grid; place-items: center; }
+.watch { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--ink-soft); }
+.pc { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 420px) { .pc { grid-template-columns: 1fr; } }
+.pc ul { margin: 6px 0 0; padding-left: 16px; display: grid; gap: 4px; font-size: 14px; color: var(--ink-soft); }
+.pc .pro h3 { color: var(--good); }
+.pc .con h3 { color: var(--bad); }
+
+/* Results */
+.results { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 500; color: var(--ink-soft); font-size: 12px; }
+td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.empty { color: var(--ink-soft); font-size: 13px; }
+.row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.note { font-size: 12px; color: var(--ink-soft); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="mark" id="heroQuip"></span>
+    <div>
+      <h1>Quip Entry Lab</h1>
+      <p class="lede">Five ways to put "Write with AI" into a LinkedIn comment box. Pick one, run the task, and the lab times how long it takes someone to find and use it. Everything here is a working prototype with sample replies, so nothing is sent anywhere.</p>
+    </div>
+  </header>
+
+  <nav class="switch" role="tablist" aria-label="Entry point option" id="switch"></nav>
+
+  <section class="bench">
+    <div class="panel">
+      <div class="task">
+        <p class="q"><b>Task for the tester:</b> <span id="taskText">"Write a comment on Priya's post using AI."</span></p>
+        <div class="row-actions">
+          <span class="timer" id="timer">0.0 s</span>
+          <button class="btn primary" id="startBtn" type="button">Start task</button>
+          <button class="btn" id="resetBtn" type="button">Reset</button>
+        </div>
+      </div>
+      <div class="stage">
+        <article class="post">
+          <div class="actor">
+            <span class="av">PS</span>
+            <div class="who"><b>Priya Sharma</b><span>Head of Product at Northwind · Building calm software</span></div>
+          </div>
+          <div class="body">We shipped the ugliest v1 of our onboarding last quarter.
+
+No animations. Half the copy was placeholder. The empty states were literally grey boxes.
+
+It was also the version that taught us the most: 60% of new users dropped off on a screen we'd spent zero time on.
+
+Ship the ugly thing. Let users show you where to spend your polish.
+
+<a href="#a" onclick="return false">#productmanagement</a> <a href="#a" onclick="return false">#startups</a></div>
+          <div class="social"><span>Like</span><span>Comment</span><span>Repost</span><span>Send</span></div>
+          <div class="composer">
+            <span class="av me" aria-hidden="true"></span>
+            <div class="col" id="composer"></div>
+          </div>
+        </article>
+      </div>
+      <p class="note" id="stageNote"></p>
+    </div>
+
+    <aside class="panel" id="guide" aria-live="polite"></aside>
+  </section>
+
+  <section class="panel">
+    <div class="task">
+      <h2>Test results</h2>
+      <div class="row-actions">
+        <button class="btn" id="copyBtn" type="button">Copy as table</button>
+        <button class="btn" id="clearBtn" type="button">Clear results</button>
+      </div>
+    </div>
+    <div class="results" id="results"></div>
+    <p class="note">"Time to find" runs from Start task until the tester triggers Quip. Results stay in this browser only.</p>
+  </section>
+</div>
+
+<script>
+(() => {
+  // ---------- Quip mascot (same drawing as the extension, src/shared/quip.ts) ----------
+  const BODY = 'M30 20H90C105 20 112 28 112 43V65C112 80 105 88 90 88H54L36 103C33 105.5 29.5 103.5 30.5 100L34 88H30C15 88 8 80 8 65V43C8 28 15 20 30 20Z';
+  const SHADE = 'M112 52V65C112 80 105 88 90 88H54L50 91.5C60 84 96 86 104 70C109 61 110 56 112 52Z';
+  const STYLE = '<style>.qb{animation:qb 4.5s infinite;transform-box:fill-box;transform-origin:center}@keyframes qb{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}.qd{animation:qd 1s infinite;transform-box:fill-box}.qd2{animation-delay:.15s}.qd3{animation-delay:.3s}@keyframes qd{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-9px)}}@media (prefers-reduced-motion:reduce){.qb,.qd{animation:none}}</style>';
+  function quip(mood = 'idle', size = 18, full = false) {
+    let face;
+    if (mood === 'writing') face = '<circle class="qd" cx="38" cy="55" r="10" fill="#fff"/><circle class="qd qd2" cx="60" cy="55" r="10" fill="#fff"/><circle class="qd qd3" cx="82" cy="55" r="10" fill="#fff"/>';
+    else if (mood === 'happy') face = full
+      ? '<path d="M38 56Q46 44 54 56M66 56Q74 44 82 56" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="33" cy="66" rx="6" ry="3.5" fill="#FF8FB1"/><ellipse cx="87" cy="66" rx="6" ry="3.5" fill="#FF8FB1"/><path d="M50 67Q60 78 70 67Z" stroke="#1E1A4D" stroke-width="3" fill="#1E1A4D" stroke-linejoin="round"/>'
+      : '<path d="M35 60Q46 42 57 60M63 60Q74 42 85 60" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/>';
+    else face = '<g class="qb"><ellipse cx="45" cy="54" rx="10" ry="13" fill="#fff"/><ellipse cx="75" cy="54" rx="10" ry="13" fill="#fff"/></g>';
+    const shade = full ? `<path d="${SHADE}" fill="#4337C9"/>` : '';
+    return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true" style="display:block;overflow:visible">${STYLE}<path d="${BODY}" fill="#5B4FE9"/>${shade}${face}</svg>`;
+  }
+  document.getElementById('heroQuip').innerHTML = quip('happy', 54, true);
+
+  // ---------- Sample replies (one per angle) ----------
+  const REPLIES = {
+    insight: "The part about shipping the ugly v1 first hits home. We sat on an onboarding redesign for two months polishing edge cases, then learned in week one that users never reached them. How do you decide when 'good enough' is good enough?",
+    question: "How did you pick which screen to fix first once you saw the 60% drop? Was it the numbers alone, or did you also sit in on a few sessions?",
+    experience: "Same lesson here. We spent six weeks on dashboard animations nobody saw past day two. The change that moved retention was a one-line empty state.",
+    congrats: "Congrats on shipping it, Priya. It takes nerve to put the grey-box version in front of real users, and that 60% finding clearly paid for it.",
+  };
+  const ANGLES = [
+    { id: 'insight', label: 'Add insight', hint: 'A specific point that builds on the post' },
+    { id: 'question', label: 'Ask a question', hint: 'Invite the author to go deeper' },
+    { id: 'experience', label: 'Share experience', hint: 'A short story from your own work' },
+    { id: 'congrats', label: 'Congratulate', hint: 'Warm, but about something specific' },
+  ];
+
+  // ---------- Options ----------
+  const OPTIONS = [
+    {
+      id: 'a', key: 'A', name: 'Floating pill', short: 'Inside the box on focus', current: true,
+      why: 'Quip appears as a pill in the corner of the comment box the moment you click into it. This is what the extension does today.',
+      steps: ['Click into "Add a comment…".', 'A "Write with AI" pill appears in the top right of the box.', 'Click it. Quip shows typing dots while the comment streams in.', 'Once there is text, the pill shrinks to just Quip so it covers less.'],
+      watch: ['Do testers notice the pill without being told?', 'Does the pill ever sit on top of what they are reading or typing?', 'Do they understand that nothing is posted until they click Post?'],
+      pros: ['Seen straight away, right where the eye already is', 'Lives in its own Shadow DOM, so LinkedIn and X redesigns rarely break it'],
+      cons: ['Floats over the page and can cover text in narrow layouts', 'Feels added on rather than part of LinkedIn'],
+    },
+    {
+      id: 'b', key: 'B', name: 'Toolbar icon', short: "Next to LinkedIn's emoji button",
+      why: "Quip becomes one more icon in the comment box's own toolbar, beside the emoji and photo buttons. Hover shows the label.",
+      steps: ['Click into "Add a comment…".', 'Find the Quip icon to the left of the emoji and photo icons.', 'Hover to read "Write with AI", then click it.', 'The comment streams into the box. The icon gets a violet ring while it works.'],
+      watch: ['How long does it take to spot a 30px icon among LinkedIn\'s own?', 'Do testers confuse it with an emoji or sticker picker?', 'Does it feel more trustworthy because it looks native?'],
+      pros: ['Feels built into LinkedIn', 'Never covers what you type'],
+      cons: ["Has to be inserted into LinkedIn's own markup, which changes often", 'Small and easy to miss, X needs a separate version'],
+    },
+    {
+      id: 'c', key: 'C', name: 'Ghost text', short: 'Press Tab to draft',
+      why: 'The empty box shows a faint hint. Pressing Tab writes the comment, like autocomplete in a code editor. A small Quip at the end works for mouse and touch.',
+      steps: ['Click into "Add a comment…".', 'Read the faint hint: "Press Tab and Quip drafts a reply".', 'Press Tab. On a phone or with a mouse, tap the faded Quip at the end instead.', 'Start typing yourself and the hint disappears. Esc hides it.'],
+      watch: ['Do testers read placeholder text at all?', 'Is taking over Tab surprising for keyboard and screen reader users?', 'Do mouse users find the faded Quip?'],
+      pros: ['Zero extra buttons', 'Very fast for keyboard users'],
+      cons: ['Takes over Tab, which hurts accessibility', 'Many people skip placeholder text and never find it'],
+    },
+    {
+      id: 'd', key: 'D', name: 'Intent chips', short: 'Choose an angle first',
+      why: 'A row of angles sits under the box. The tester picks what kind of comment they want, and Quip writes that kind.',
+      steps: ['Look under the comment box for the row of chips.', 'Pick an angle, for example "Ask a question".', 'Quip writes a comment with that angle into the box.', 'Pick a different chip to rewrite it with another angle.'],
+      watch: ['Does choosing an angle feel helpful or like extra work?', 'Which angle do testers pick most often?', 'Does the row of chips under every post feel cluttered?'],
+      pros: ['The tester steers the angle, so replies are less generic', 'Teaches what a good comment does'],
+      cons: ['Adds a row of buttons under every comment box', 'One more decision before anything happens'],
+    },
+    {
+      id: 'ad', key: 'A+D', name: 'Pill with angles', short: 'One click, or pick an angle', rec: true,
+      why: 'The floating pill from A, with a small arrow that opens the angles from D. One click still writes straight away; the arrow is there for people who want control.',
+      steps: ['Click into "Add a comment…".', 'Click "Write with AI" to write straight away, the same as option A.', 'Or click the arrow next to it to choose an angle first.', 'Pick an angle and Quip writes that kind of comment.'],
+      watch: ['Do testers ever discover the arrow on their own?', 'Do people who find it prefer it to the one-click path?', 'Is the split button clear, or do people click the wrong half?'],
+      pros: ['Keeps A\'s visibility and robustness', 'Adds control without cluttering the feed'],
+      cons: ['The arrow is easy to overlook', 'Slightly more to build and explain'],
+    },
+  ];
+
+  // ---------- State ----------
+  let current = OPTIONS[0];
+  let timerStart = null, timerRaf = null, triggered = false, usedAngle = null, streamTimer = null;
+  const $ = (id) => document.getElementById(id);
+  const composer = $('composer');
+
+  function store(key, val) { try { if (val === undefined) return JSON.parse(localStorage.getItem(key) || 'null'); localStorage.setItem(key, JSON.stringify(val)); } catch { return null; } }
+  let results = store('quip-lab-results') || [];
+
+  // ---------- Switcher ----------
+  const sw = $('switch');
+  for (const o of OPTIONS) {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.type = 'button'; b.role = 'tab'; b.id = `tab-${o.id}`;
+    b.innerHTML = `<span class="k">Option ${o.key}${o.current ? ' · current' : ''}</span><span class="n">${o.name}</span><span class="d">${o.short}</span>${o.rec ? '<span class="rec">Recommended</span>' : ''}`;
+    b.addEventListener('click', () => {
+      select(o.id);
+      try { history.replaceState(null, '', `#${o.id}`); } catch { /* hash is optional */ }
+    });
+    sw.appendChild(b);
+  }
+
+  // ---------- Guide ----------
+  function renderGuide(o) {
+    $('guide').innerHTML = `
+      <div class="why"><h2>Option ${o.key}: ${o.name}</h2><p>${o.why}</p></div>
+      <div><h3>How someone uses it</h3><ol class="steps">${o.steps.map(s => `<li><span>${s}</span></li>`).join('')}</ol></div>
+      <div><h3>Watch for while testing</h3><ul class="watch">${o.watch.map(s => `<li>${s}</li>`).join('')}</ul></div>
+      <div class="pc"><div class="pro"><h3>Pros</h3><ul>${o.pros.map(s => `<li>${s}</li>`).join('')}</ul></div><div class="con"><h3>Cons</h3><ul>${o.cons.map(s => `<li>${s}</li>`).join('')}</ul></div></div>`;
+  }
+
+  // ---------- Composer building blocks ----------
+  function makeEditor() {
+    const ed = document.createElement('div');
+    ed.className = 'editor'; ed.contentEditable = 'true'; ed.setAttribute('role', 'textbox');
+    ed.setAttribute('aria-label', 'Add a comment'); ed.dataset.placeholder = 'Add a comment…'; ed.id = 'editor';
+    return ed;
+  }
+  function makePost() {
+    const b = document.createElement('button');
+    b.className = 'post-btn'; b.type = 'button'; b.textContent = 'Post'; b.disabled = true;
+    b.addEventListener('click', () => { flash('Prototype only: nothing is posted.'); });
+    return b;
+  }
+  function flash(msg) { $('stageNote').textContent = msg; }
+  function syncPost(ed, post) { post.disabled = !ed.textContent.trim(); }
+
+  function setPill(pill, state, label) {
+    pill.dataset.state = state;
+    const mood = state === 'loading' ? 'writing' : state === 'done' ? 'happy' : 'idle';
+    const icon = pill.querySelector('.qicon'); if (icon) icon.innerHTML = quip(mood);
+    const lbl = pill.querySelector('.lbl'); if (lbl && label) lbl.textContent = label;
+  }
+
+  /** Stream a reply into the box, word by word. */
+  function generate(ed, post, angle, ui) {
+    if (streamTimer) clearInterval(streamTimer);
+    markTriggered(angle);
+    const text = REPLIES[angle] || REPLIES.insight;
+    const words = text.split(/(\s+)/); let i = 0; ed.textContent = '';
+    ui.onStart?.();
+    setTimeout(() => {
+      streamTimer = setInterval(() => {
+        if (i >= words.length) { clearInterval(streamTimer); streamTimer = null; syncPost(ed, post); ui.onDone?.(); return; }
+        ed.textContent += words[i++]; syncPost(ed, post); ui.onChunk?.();
+      }, 40);
+    }, 650);
+  }
+
+  function pill(label = 'Write with AI') {
+    const p = document.createElement('button');
+    p.type = 'button'; p.className = 'qpill'; p.innerHTML = `<span class="qicon">${quip()}</span><span class="lbl">${label}</span>`;
+    p.addEventListener('mousedown', (e) => e.preventDefault());
+    return p;
+  }
+
+  // ---------- Option builders ----------
+  const BUILD = {
+    a() {
+      const field = document.createElement('div'); field.className = 'field';
+      const ed = makeEditor(); const post = makePost();
+      const p = pill(); p.classList.add('float'); p.hidden = true; p.setAttribute('aria-label', 'Write a comment with AI');
+      field.append(ed, p); composer.append(field, post);
+      const compact = () => p.classList.toggle('compact', !!ed.textContent.trim());
+      ed.addEventListener('focus', () => { p.hidden = false; });
+      ed.addEventListener('input', () => { syncPost(ed, post); compact(); });
+      p.addEventListener('click', () => generate(ed, post, 'insight', {
+        onStart: () => setPill(p, 'loading', 'Writing…'),
+        onChunk: compact,
+        onDone: () => { setPill(p, 'done', 'Write with AI'); setTimeout(() => setPill(p, 'idle'), 1600); },
+      }));
+    },
+    b() {
+      const field = document.createElement('div'); field.className = 'field';
+      const ed = makeEditor(); const post = makePost();
+      const tools = document.createElement('div'); tools.className = 'tools';
+      const q = document.createElement('button'); q.type = 'button'; q.className = 'tool quip'; q.setAttribute('aria-label', 'Write with AI');
+      q.innerHTML = `<span class="qicon">${quip()}</span><span class="tip">Write with AI</span>`;
+      q.addEventListener('mousedown', (e) => e.preventDefault());
+      const emoji = document.createElement('button'); emoji.type = 'button'; emoji.className = 'tool'; emoji.setAttribute('aria-label', 'Open emoji keyboard');
+      emoji.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.2 2.1 1.8 3.5 1.8s2.5-.6 3.5-1.8"/><circle cx="9" cy="10" r=".9" fill="currentColor"/><circle cx="15" cy="10" r=".9" fill="currentColor"/></svg>';
+      const photo = document.createElement('button'); photo.type = 'button'; photo.className = 'tool'; photo.setAttribute('aria-label', 'Add a photo');
+      photo.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20 16l-5-5-8 8"/></svg>';
+      for (const t of [emoji, photo]) t.addEventListener('click', () => { flash('That is LinkedIn\'s own button. Look for Quip instead.'); missClick(); });
+      tools.append(q, emoji, photo); field.append(ed, tools); composer.append(field, post);
+      ed.addEventListener('input', () => syncPost(ed, post));
+      q.addEventListener('click', () => generate(ed, post, 'insight', {
+        onStart: () => setPill(q, 'loading'),
+        onDone: () => { setPill(q, 'done'); setTimeout(() => setPill(q, 'idle'), 1600); },
+      }));
+    },
+    c() {
+      const field = document.createElement('div'); field.className = 'field';
+      const ed = makeEditor(); ed.dataset.placeholder = ''; const post = makePost();
+      const ghost = document.createElement('div'); ghost.className = 'ghost';
+      ghost.innerHTML = 'Press <span class="kbd">Tab</span> and Quip drafts a reply…';
+      const gq = document.createElement('button'); gq.type = 'button'; gq.className = 'ghost-quip'; gq.setAttribute('aria-label', 'Draft a reply with AI');
+      gq.innerHTML = `<span class="qicon">${quip()}</span>`;
+      gq.addEventListener('mousedown', (e) => e.preventDefault());
+      field.append(ed, ghost, gq); composer.append(field, post);
+      let dismissed = false, busy = false;
+      const showGhost = () => { ghost.hidden = dismissed || busy || !!ed.textContent.trim() || document.activeElement !== ed; ghost.style.display = ghost.hidden ? 'none' : ''; };
+      ghost.hidden = true; ghost.style.display = 'none';
+      const go = () => { busy = true; showGhost(); generate(ed, post, 'insight', {
+        onStart: () => { gq.innerHTML = `<span class="qicon">${quip('writing')}</span>`; gq.style.opacity = 1; },
+        onDone: () => { busy = false; gq.innerHTML = `<span class="qicon">${quip('happy')}</span>`; setTimeout(() => { gq.innerHTML = `<span class="qicon">${quip()}</span>`; gq.style.opacity = ''; }, 1600); },
+      }); };
+      ed.addEventListener('focus', showGhost); ed.addEventListener('blur', showGhost);
+      ed.addEventListener('input', () => { syncPost(ed, post); showGhost(); });
+      ed.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab' && !e.shiftKey && !ed.textContent.trim() && !dismissed && !busy) { e.preventDefault(); go(); }
+        if (e.key === 'Escape') { dismissed = true; showGhost(); }
+      });
+      gq.addEventListener('click', go);
+    },
+    d() {
+      const field = document.createElement('div'); field.className = 'field';
+      const ed = makeEditor(); const post = makePost();
+      field.append(ed);
+      const chips = document.createElement('div'); chips.className = 'chips'; chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Write with AI');
+      ANGLES.forEach((a, idx) => {
+        const c = document.createElement('button'); c.type = 'button'; c.className = 'chip'; c.setAttribute('aria-pressed', 'false');
+        c.innerHTML = (idx === 0 ? `<span class="qicon" style="width:14px;height:14px">${quip('idle', 14)}</span>` : '') + a.label;
+        c.title = a.hint;
+        c.addEventListener('click', () => {
+          for (const x of chips.children) x.setAttribute('aria-pressed', String(x === c));
+          generate(ed, post, a.id, {});
+        });
+        chips.append(c);
+      });
+      composer.append(field, chips, post);
+      ed.addEventListener('input', () => syncPost(ed, post));
+    },
+    ad() {
+      const field = document.createElement('div'); field.className = 'field';
+      const ed = makeEditor(); const post = makePost();
+      const wrap = document.createElement('div'); wrap.className = 'float'; wrap.hidden = true;
+      const split = document.createElement('div'); split.className = 'split';
+      const main = pill(); main.classList.add('main'); main.setAttribute('aria-label', 'Write a comment with AI');
+      const more = document.createElement('button'); more.type = 'button'; more.className = 'qpill more'; more.setAttribute('aria-label', 'Choose an angle'); more.setAttribute('aria-expanded', 'false');
+      more.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+      more.addEventListener('mousedown', (e) => e.preventDefault());
+      const menu = document.createElement('div'); menu.className = 'menu'; menu.hidden = true; menu.setAttribute('role', 'menu');
+      split.append(main, more); wrap.append(split, menu); field.append(ed, wrap); composer.append(field, post);
+      const compact = () => { const has = !!ed.textContent.trim(); main.classList.toggle('compact', has); };
+      const ui = {
+        onStart: () => { setPill(main, 'loading', 'Writing…'); },
+        onChunk: compact,
+        onDone: () => { setPill(main, 'done', 'Write with AI'); setTimeout(() => setPill(main, 'idle'), 1600); },
+      };
+      const closeMenu = () => { menu.hidden = true; more.setAttribute('aria-expanded', 'false'); };
+      for (const a of ANGLES) {
+        const it = document.createElement('button'); it.type = 'button'; it.setAttribute('role', 'menuitem');
+        it.innerHTML = `${a.label}<span>${a.hint}</span>`;
+        it.addEventListener('mousedown', (e) => e.preventDefault());
+        it.addEventListener('click', () => { closeMenu(); generate(ed, post, a.id, ui); });
+        menu.append(it);
+      }
+      ed.addEventListener('focus', () => { wrap.hidden = false; });
+      ed.addEventListener('input', () => { syncPost(ed, post); compact(); });
+      main.addEventListener('click', () => { closeMenu(); generate(ed, post, 'insight', ui); });
+      more.addEventListener('click', () => { const open = menu.hidden; menu.hidden = !open; more.setAttribute('aria-expanded', String(open)); if (open) menu.querySelector('button').focus(); });
+      menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeMenu(); more.focus(); } });
+      document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) closeMenu(); });
+    },
+  };
+
+  // ---------- Task timer ----------
+  let misses = 0;
+  function missClick() { if (timerStart) misses++; }
+  function tick() { if (!timerStart) return; $('timer').textContent = `${((performance.now() - timerStart) / 1000).toFixed(1)} s`; timerRaf = requestAnimationFrame(tick); }
+  function startTask() {
+    build(current); timerStart = performance.now(); triggered = false; usedAngle = null; misses = 0;
+    $('timer').classList.add('live'); $('startBtn').textContent = 'Restart task'; flash('Timer running. Hand over to the tester.');
+    cancelAnimationFrame(timerRaf); tick();
+  }
+  function markTriggered(angle) {
+    if (!timerStart || triggered) return;
+    triggered = true; usedAngle = angle;
+    const secs = (performance.now() - timerStart) / 1000;
+    cancelAnimationFrame(timerRaf); $('timer').textContent = `${secs.toFixed(1)} s`; $('timer').classList.remove('live');
+    results.push({ option: current.key, name: current.name, secs: Number(secs.toFixed(1)), angle: ANGLES.find(a => a.id === angle)?.label || 'Add insight', misses, at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+    store('quip-lab-results', results); renderResults();
+    flash(`Found it in ${secs.toFixed(1)} seconds.`);
+    timerStart = null;
+  }
+  $('startBtn').addEventListener('click', startTask);
+  $('resetBtn').addEventListener('click', () => { timerStart = null; cancelAnimationFrame(timerRaf); $('timer').textContent = '0.0 s'; $('timer').classList.remove('live'); $('startBtn').textContent = 'Start task'; build(current); flash(''); });
+
+  // ---------- Results ----------
+  function renderResults() {
+    const el = $('results');
+    if (!results.length) { el.innerHTML = '<p class="empty">No runs yet. Pick an option, press Start task, and let a tester try it.</p>'; return; }
+    const byOpt = {};
+    for (const r of results) (byOpt[r.option] ||= []).push(r.secs);
+    const summary = Object.entries(byOpt).map(([k, v]) => `<tr><td>Option ${k}</td><td class="num">${v.length}</td><td class="num">${(v.reduce((a, b) => a + b, 0) / v.length).toFixed(1)} s</td><td class="num">${Math.min(...v).toFixed(1)} s</td></tr>`).join('');
+    const rows = results.slice().reverse().map(r => `<tr><td>${r.at}</td><td>Option ${r.option} · ${r.name}</td><td class="num">${r.secs.toFixed(1)} s</td><td>${r.angle}</td><td class="num">${r.misses}</td></tr>`).join('');
+    el.innerHTML = `<table><thead><tr><th>Option</th><th>Runs</th><th>Average time to find</th><th>Fastest</th></tr></thead><tbody>${summary}</tbody></table>
+      <table style="margin-top:14px"><thead><tr><th>Time</th><th>Option</th><th>Time to find</th><th>Angle used</th><th>Wrong clicks</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+  $('clearBtn').addEventListener('click', () => { results = []; store('quip-lab-results', results); renderResults(); });
+  $('copyBtn').addEventListener('click', async () => {
+    const lines = ['Option\tTime to find (s)\tAngle\tWrong clicks', ...results.map(r => `${r.option} ${r.name}\t${r.secs}\t${r.angle}\t${r.misses}`)];
+    try { await navigator.clipboard.writeText(lines.join('\n')); $('copyBtn').textContent = 'Copied'; }
+    catch { $('copyBtn').textContent = 'Copy failed'; }
+    setTimeout(() => { $('copyBtn').textContent = 'Copy as table'; }, 1500);
+  });
+
+  // ---------- Routing ----------
+  function build(o) {
+    if (streamTimer) { clearInterval(streamTimer); streamTimer = null; }
+    composer.innerHTML = ''; BUILD[o.id]();
+  }
+  function route() { select(location.hash.slice(1)); }
+  function select(id) {
+    current = OPTIONS.find(o => o.id === id) || OPTIONS[0];
+    for (const o of OPTIONS) $(`tab-${o.id}`).setAttribute('aria-selected', String(o === current));
+    renderGuide(current); build(current);
+    timerStart = null; cancelAnimationFrame(timerRaf); $('timer').textContent = '0.0 s'; $('timer').classList.remove('live'); $('startBtn').textContent = 'Start task'; flash('');
+  }
+  window.addEventListener('hashchange', route);
+  route(); renderResults();
+})();
+</script>

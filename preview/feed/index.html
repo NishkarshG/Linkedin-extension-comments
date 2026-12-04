@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>InlineAI preview: LinkedIn</title>
+    <script>window.__INLINEAI_PREVIEW_HOST__ = 'www.linkedin.com'</script>
+    <style>
+      :root { --bg:#f4f2ee; --card:#fff; --ink:#191919; --muted:#666; --line:#e0dfdc; --link:#0a66c2; }
+      html[data-theme="dark"] { --bg:#000; --card:#1b1f23; --ink:#e9e9e9; --muted:#a0a0a0; --line:#38434f; --link:#71b7fb; }
+      * { box-sizing: border-box; }
+      body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+      .bar { position:sticky; top:0; z-index:10; display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:10px 16px; background:var(--card); border-bottom:1px solid var(--line); }
+      .bar strong { margin-right:8px; }
+      .bar .sep { flex:1; }
+      .bar a[aria-current="page"] { background:var(--ink); color:var(--card); border-color:var(--ink); }
+      .bar button, .bar a { font:inherit; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; text-decoration:none; }
+      .bar button[aria-pressed="true"] { background:var(--link); color:#fff; border-color:var(--link); }
+      .layout { display:grid; grid-template-columns: minmax(0, 560px) 360px; gap:24px; justify-content:center; padding:24px 16px; align-items:start; }
+      @media (max-width: 980px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+      .side h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 8px; }
+      .side iframe { width:360px; height:560px; display:block; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:transparent; }
+      .post { background:var(--card); border:1px solid var(--line); border-radius:8px; margin-bottom:16px; }
+      .actor { display:flex; gap:10px; padding:12px 16px 0; }
+      .avatar { width:48px; height:48px; border-radius:50%; flex:none; }
+      .update-components-actor__title { font-weight:600; }
+      .update-components-actor__description { color:var(--muted); font-size:12px; }
+      .update-components-text { padding:12px 16px; white-space:pre-line; }
+      .update-components-text a { color:var(--link); font-weight:600; text-decoration:none; }
+      .social { display:flex; justify-content:space-around; border-top:1px solid var(--line); margin:0 16px; padding:4px 0; color:var(--muted); font-weight:600; }
+      .comments-comment-box { display:flex; gap:8px; align-items:flex-start; padding:12px 16px 16px; }
+      .comments-comment-box .avatar { width:40px; height:40px; }
+      .editor-wrap { flex:1; display:flex; flex-direction:column; gap:8px; }
+      [role="textbox"] { min-height:40px; border:1px solid var(--line); border-radius:20px; padding:9px 14px; outline:none; }
+      [role="textbox"]:focus { border-color:var(--ink); }
+      [role="textbox"]:empty::before { content: attr(data-placeholder); color:var(--muted); }
+      .comments-comment-box__submit-button { align-self:flex-start; padding:4px 14px; border-radius:999px; border:0; background:var(--link); color:#fff; font-weight:600; }
+      .comments-comment-box__submit-button:disabled { opacity:.4; }
+      .hint { color:var(--muted); font-size:12px; margin:0 0 12px; }
+      .try { background:var(--card, #fff); border:1px solid var(--line, #e3e3e3); border-radius:8px; padding:10px 14px; margin:0 0 12px; font-size:12.5px; line-height:1.5; }
+      .try summary { cursor:pointer; font-weight:600; }
+      .try ol { margin:8px 0 2px; padding-left:18px; }
+      .try li { margin:3px 0; }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <strong>InlineAI · local preview</strong>
+      <a href="/feed/" aria-current="page">LinkedIn</a>
+      <a href="/x/">X</a>
+      <span class="sep"></span>
+      <button id="theme" aria-pressed="false">Dark page</button>
+      <button data-mode="error" aria-pressed="false">Simulate error</button>
+      <button data-mode="skip" aria-pressed="false">Simulate skip</button>
+      <a href="/options.html" target="_blank">Settings page ↗</a>
+    </div>
+
+    <div class="layout">
+      <main>
+        <p class="hint">Click into a comment box and Quip appears. Click it to stream a sample comment. No API key needed and nothing is sent anywhere. Replies are canned samples, not real AI.</p>
+        <details class="try" open>
+          <summary>Things to try</summary>
+          <ol>
+            <li><b>One click:</b> click into an empty box, then click <i>Write with AI</i>.</li>
+            <li><b>Angles:</b> click the small arrow on the pill and pick <i>Ask a question</i>.</li>
+            <li><b>Your notes:</b> type a few words, then click <i>Expand</i> beside the box. Click again to rewrite from the same notes.</li>
+            <li><b>Polish:</b> type a rough comment, open the arrow and pick <i>Polish my comment</i>.</li>
+            <li><b>Skip:</b> press <i>Simulate skip</i> at the top, click the pill, then try <i>Write anyway</i>. Add <code>&amp;reason=spam</code> or <code>&amp;reason=sensitive</code> to the address for the other reasons.</li>
+            <li><b>Error face:</b> press <i>Simulate error</i> and click the pill.</li>
+            <li><b>Style and length:</b> change <i>Writing as</i> and <i>Length</i> in the popup on the right.</li>
+            <li><b>Settings page</b> (top right): a sidebar with Home (setup checklist), AI and key, Your voice (styles and length), On LinkedIn and X (how Quip appears, skip switch), Privacy, and Advanced.</li>
+            <li><b>X</b> (top left) and <b>Dark page</b> show the same features there.</li>
+          </ol>
+        </details>
+
+        <article class="post feed-shared-update-v2" data-urn="urn:li:activity:7000000000000000001">
+          <div class="actor">
+            <svg class="avatar" viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#c7d7ee"/><text x="24" y="30" text-anchor="middle" font-size="18" fill="#0a66c2">PS</text></svg>
+            <div>
+              <div class="update-components-actor__title"><span dir="ltr"><span aria-hidden="true">Priya Sharma</span></span></div>
+              <div class="update-components-actor__description">Head of Product at Northwind · Building calm software</div>
+            </div>
+          </div>
+          <div class="update-components-text" dir="ltr">We shipped the ugliest v1 of our onboarding last quarter.
+
+No animations. Half the copy was placeholder. The empty states were literally grey boxes.
+
+It was also the version that taught us the most: 60% of new users dropped off on a screen we'd spent zero time on, and the flows we'd been polishing for weeks were barely visited.
+
+Ship the ugly thing. Let users show you where to spend your polish.
+
+<a href="/feed/hashtag/productmanagement">#productmanagement</a> <a href="/feed/hashtag/startups">#startups</a></div>
+          <div class="social"><span>Like</span><span>Comment</span><span>Repost</span><span>Send</span></div>
+          <form class="comments-comment-box" onsubmit="return false">
+            <svg class="avatar" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#e3d9c6"/></svg>
+            <div class="editor-wrap">
+              <div class="comments-comment-texteditor ql-editor" role="textbox" contenteditable="true" aria-multiline="true" data-placeholder="Add a comment…"></div>
+              <button class="comments-comment-box__submit-button" disabled>Post</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="post feed-shared-update-v2" data-urn="urn:li:activity:7000000000000000002">
+          <div class="actor">
+            <svg class="avatar" viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#d9ead3"/><text x="24" y="30" text-anchor="middle" font-size="18" fill="#2e7d32">MO</text></svg>
+            <div>
+              <div class="update-components-actor__title"><span dir="ltr"><span aria-hidden="true">Marcus Osei</span></span></div>
+              <div class="update-components-actor__description">Staff Engineer · Distributed systems, mostly on-call stories</div>
+            </div>
+          </div>
+          <div class="update-components-text" dir="ltr">Hot take: most incident postmortems are written for management, not for the next engineer who gets paged at 3am.
+
+What I want in a postmortem: the exact query you ran, the dashboard you wish existed, and the one assumption that turned out wrong.</div>
+          <div class="social"><span>Like</span><span>Comment</span><span>Repost</span><span>Send</span></div>
+          <form class="comments-comment-box" onsubmit="return false">
+            <svg class="avatar" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#e3d9c6"/></svg>
+            <div class="editor-wrap">
+              <div class="comments-comment-texteditor ql-editor" role="textbox" contenteditable="true" aria-multiline="true" data-placeholder="Add a comment…"></div>
+              <button class="comments-comment-box__submit-button" disabled>Post</button>
+            </div>
+          </form>
+        </article>
+      </main>
+
+      <aside class="side">
+        <h2>Toolbar popup</h2>
+        <iframe src="/popup.html" title="InlineAI popup" data-autosize></iframe>
+      </aside>
+    </div>
+
+    <script type="module" src="../chrome-mock.ts"></script>
+    <script type="module" src="../preview-bar.js"></script>
+    <script type="module" src="/src/content/index.ts"></script>
+  </body>
+</html>

@@ -1,6 +1,13 @@
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { PROVIDERS } from '@/llm/types'
 import { PROVIDER_IDS, type ProviderId } from '@/shared/types'
-import { Select } from './ui/Select'
 
 interface Props {
   value: ProviderId
@@ -8,18 +15,21 @@ interface Props {
 }
 
 export function ProviderSelect({ value, onChange }: Props) {
-  const options = PROVIDER_IDS.map((id) => ({ value: id, label: PROVIDERS[id].displayName }))
   return (
-    <label className="block" htmlFor="inlineai-provider">
-      <span className="mb-1.5 block text-xs font-medium text-muted dark:text-muted-dark">
-        Provider
-      </span>
-      <Select
-        id="inlineai-provider"
-        options={options}
-        value={value}
-        onChange={(e) => onChange(e.target.value as ProviderId)}
-      />
-    </label>
+    <div className="space-y-1.5">
+      <Label htmlFor="inlineai-provider">Provider</Label>
+      <Select value={value} onValueChange={(v) => onChange(v as ProviderId)}>
+        <SelectTrigger id="inlineai-provider">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {PROVIDER_IDS.map((id) => (
+            <SelectItem key={id} value={id}>
+              {PROVIDERS[id].displayName}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   )
 }

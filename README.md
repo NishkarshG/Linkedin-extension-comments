@@ -45,6 +45,10 @@ Most AI comment tools produce generic, obviously-AI comments ("Great post!", "Co
 - **LinkedIn comments and replies** on the feed, single posts, profiles, company, school, group, event and search pages. Reads the author, headline, post text (clicking "see more" first), hashtags and media type. When you reply to a comment, it reads both the post and that comment, and keeps the **@mention** LinkedIn adds.
 - **X replies** in the reply box under a post and in the reply dialog, on `x.com` and `twitter.com`. Reads the author's name and @handle, the post text including emoji, media, and any quoted post. Replies stay under 280 characters.
 - **Your voice**, from an optional persona and a few of your own comments as voice samples.
+- **Pick an angle** from the small arrow on the pill: add insight, ask a question, share experience or congratulate. Or let Quip choose.
+- **Start from your own words.** Type a few notes and Quip expands them into a full comment, or type a rough comment and pick **Polish my comment** to keep your words and only fix the wording.
+- **Writing styles and length.** Write in your own voice or one of six built-in styles (Practitioner, Curious One, Straight Shooter, Storyteller, Supporter, Analyst), save your own styles, and pick a length from short to long.
+- **Choose how Quip appears:** the pill in the box (default), angle chips under the box, or keyboard shortcut only.
 - **Six AI providers**, including free tiers and fully local models (Ollama).
 - **Streaming** on LinkedIn: the comment types itself into the box as it is generated.
 - **Safe by default:** never posts, never overwrites your own draft without asking, never runs in messages or DMs, and returns "Not worth a comment" for spam or engagement bait.
@@ -105,13 +109,15 @@ A comment is a small request (a few hundred tokens), so pay-as-you-go costs are 
 | Write a comment | Click **✦ Write with AI** next to the box, or press `Alt+Shift+W` (`Option+Shift+W` on Mac) inside it |
 | Cancel while it is writing | `Esc`, click the pill again, or start typing in the box |
 | Try again | Click the pill again. It replaces its own comment without asking |
-| Keep your own text | If the box already holds text you typed, InlineAI asks before replacing it |
+| Pick what kind of comment | Click the small arrow on the pill and choose an angle |
+| Expand your notes | Type a few words in the box, then click the pill (it reads **Expand**). Click again to rewrite from the same notes |
+| Polish your comment | Type your comment, open the arrow and pick **Polish my comment** |
 
 **LinkedIn:** works on the feed, single posts, profiles, company, school, group, event and search pages. Never in messaging or the "Start a post" box.
 
 **X:** works in the reply box under a post and in the reply dialog. It stays out of the "What's happening?" new-post box and direct messages. X replies appear in one go instead of streaming, because X's editor (Draft.js) only accepts text reliably as a single paste.
 
-If a post is spam, a scam or engagement bait, the model can decline and the pill shows **"Not worth a comment"**.
+If a post looks like spam, a scam, engagement bait or a sensitive topic, Quip can decline and tells you why (for example **"Looks like engagement bait"**). Click **Write anyway** to get a comment regardless. You can turn skipping off under **On LinkedIn and X**.
 
 ## Make it sound like you
 
@@ -169,7 +175,7 @@ Only when you click the pill (or press the shortcut), and only to the provider y
 - your persona fields and voice samples;
 - the system prompt (the skill for that site, or your custom prompt).
 
-Never sent: the full page, your profile, your feed, or your activity history. Post text is escaped and marked as untrusted in the prompt, so a post cannot smuggle instructions to the model. The same list is shown in the settings page under **What is sent to your AI provider**.
+Never sent: the full page, your profile, your feed, or your activity history. Post text is escaped and marked as untrusted in the prompt, so a post cannot smuggle instructions to the model. The same list is shown in the settings page under **Privacy**.
 
 ## Customising the skill prompts
 
@@ -180,17 +186,25 @@ Each site has its own system prompt, and they are the heart of the product:
 
 In the settings page you can:
 
-- **View each one** verbatim (switch between LinkedIn and X, with a copy button), so you always know what is being sent on your behalf.
-- **Override each one separately** under *Advanced → Custom system prompt*. A **Reset to default** button restores the bundled skill at any time.
+- **View each one** verbatim under *Advanced → Skill prompt* (switch between LinkedIn and X, with a copy button), so you always know what is being sent on your behalf.
+- **Override each one separately** in the same place. A **Reset to default** button restores the bundled skill at any time.
 
 A custom prompt fully replaces the bundled skill for that site, so start from a copy of the bundled one. If you improve a skill, please open a PR: prompt changes are treated like product launches.
 
 ## Settings reference
 
+The settings page has a sidebar: **Home** (a setup checklist), **AI and key**, **Your voice** (who you are, writing style, length), **On LinkedIn and X** (how Quip appears, skipping spam and bait), **Privacy**, and **Advanced** (streaming, token limit, creativity, skill prompt, debug logging, reset). Open it from the gear in the toolbar popup, by right-clicking the toolbar icon and choosing **Options**, or from `chrome://extensions`. It also opens by itself after install, and on the AI and key page when the pill reports a missing key.
+
 | Setting | What it does | Default |
 | --- | --- | --- |
 | Provider, model, API key | Which AI writes the comment | OpenAI, provider default model |
 | Persona and voice samples | Your angle and writing style | Empty (friendly default voice) |
+| Writing as | Your own voice, a built-in style, or one of your saved styles | My style |
+| Length | Let Quip decide, short (~15 words), medium (~30) or long (~60), or a custom word limit | Let Quip decide |
+| How Quip appears | Pill in the box, angle chips under the box, or keyboard shortcut only | Pill |
+| Default angle | What a plain click or the shortcut writes | Let Quip choose |
+| Show the angle arrow | The small arrow on the pill that opens the angle menu | On |
+| Skip spam, bait and sensitive posts | Quip declines with a reason and a **Write anyway** button | On |
 | Stream the comment | Types the comment into the box as it is generated (LinkedIn) | On |
 | Auto-expand "see more" | Clicks "see more" on long LinkedIn posts before reading them | On |
 | Debug logging | Logs selector diagnostics to the page console (never your key) | Off |
@@ -286,9 +300,7 @@ Never commit a `.pem` file. `.gitignore` blocks `*.pem` and `*.key`. A signing k
 ## Roadmap
 
 - More platforms (Reddit) via per-platform skill files.
-- "Improve my draft" mode: rewrite a draft you already typed.
 - Regenerate-with-variation chip (shorter / sharper / add a question).
-- Selectable voices (contrarian / witty / supportive) per click.
 - Pin a preferred reply language.
 - Chrome Web Store listing.
 

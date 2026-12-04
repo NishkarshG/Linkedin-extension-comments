@@ -2,13 +2,78 @@
 @tailwind components;
 @tailwind utilities;
 
-html,
-body {
-  margin: 0;
-  padding: 0;
+/* Quip violet theme for shadcn/ui. HSL channels, consumed by tailwind.config.ts. */
+@layer base {
+  :root {
+    --background: 60 14% 98%;
+    --foreground: 240 12% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 12% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 12% 10%;
+    --primary: 244 78% 61%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 244 60% 97%;
+    --secondary-foreground: 244 55% 38%;
+    --muted: 240 10% 95.5%;
+    --muted-foreground: 240 5% 42%;
+    --accent: 244 70% 96%;
+    --accent-foreground: 244 60% 42%;
+    --destructive: 358 75% 59%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 162 72% 32%;
+    --success-foreground: 0 0% 100%;
+    --border: 240 8% 90%;
+    --input: 240 8% 88%;
+    --ring: 244 78% 61%;
+    --radius: 0.75rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: 240 10% 6%;
+      --foreground: 240 10% 95%;
+      --card: 240 9% 9%;
+      --card-foreground: 240 10% 95%;
+      --popover: 240 9% 10%;
+      --popover-foreground: 240 10% 95%;
+      --primary: 245 100% 72%;
+      --primary-foreground: 240 30% 8%;
+      --secondary: 244 25% 16%;
+      --secondary-foreground: 244 90% 85%;
+      --muted: 240 7% 14%;
+      --muted-foreground: 240 6% 64%;
+      --accent: 244 30% 17%;
+      --accent-foreground: 244 95% 84%;
+      --destructive: 358 75% 62%;
+      --destructive-foreground: 0 0% 100%;
+      --success: 160 60% 48%;
+      --success-foreground: 240 30% 8%;
+      --border: 240 6% 18%;
+      --input: 240 6% 22%;
+      --ring: 245 100% 72%;
+    }
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Inter Tight", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
 }
 
-body {
-  font-family: "Inter Tight", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased;
+@media (prefers-reduced-motion: reduce) {
+  [class*="animate-quip"] {
+    animation: none !important;
+  }
 }

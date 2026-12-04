@@ -1,8 +1,16 @@
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { PROVIDERS, isRetiredModel, resolveModel } from '@/llm/types'
 import type { ProviderId } from '@/shared/types'
 import { useState } from 'react'
-import { Input } from './ui/Input'
-import { Select } from './ui/Select'
 
 interface Props {
   provider: ProviderId
@@ -25,42 +33,47 @@ export function ModelSelect({ provider, model, onChange }: Props) {
 
   return (
     <div className="space-y-1.5">
-      <label className="block" htmlFor="inlineai-model">
-        <span className="mb-1.5 block text-xs font-medium text-muted dark:text-muted-dark">
-          Model
-        </span>
-        {list === null ? (
-          <Input
-            id="inlineai-model"
-            value={model}
-            placeholder={meta.defaultModel}
-            onChange={(e) => onChange(e.target.value)}
-            spellCheck={false}
-            autoCapitalize="off"
-            autoCorrect="off"
-          />
-        ) : (
-          <Select
-            id="inlineai-model"
-            options={[
-              ...list.map((m) => ({
-                value: m,
-                label: m === meta.defaultModel ? `${m} (default)` : m,
-              })),
-              { value: CUSTOM, label: 'Custom model id…' },
-            ]}
-            value={isCustom ? CUSTOM : effective}
-            onChange={(e) => {
-              if (e.target.value === CUSTOM) {
-                setCustomFor(provider)
-              } else {
-                setCustomFor(null)
-                onChange(e.target.value)
-              }
-            }}
-          />
-        )}
-      </label>
+      <Label htmlFor="inlineai-model">Model</Label>
+      {list === null ? (
+        <Input
+          id="inlineai-model"
+          value={model}
+          placeholder={meta.defaultModel}
+          onChange={(e) => onChange(e.target.value)}
+          spellCheck={false}
+          autoCapitalize="off"
+          autoCorrect="off"
+          className="font-mono text-[13px]"
+        />
+      ) : (
+        <Select
+          value={isCustom ? CUSTOM : effective}
+          onValueChange={(v) => {
+            if (v === CUSTOM) {
+              setCustomFor(provider)
+            } else {
+              setCustomFor(null)
+              onChange(v)
+            }
+          }}
+        >
+          <SelectTrigger id="inlineai-model" className="font-mono text-[13px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {list.map((m) => (
+              <SelectItem key={m} value={m} className="font-mono text-[13px]">
+                {m}
+                {m === meta.defaultModel && (
+                  <span className="ml-2 font-sans text-[11px] text-muted-foreground">default</span>
+                )}
+              </SelectItem>
+            ))}
+            <SelectSeparator />
+            <SelectItem value={CUSTOM}>Custom model id…</SelectItem>
+          </SelectContent>
+        </Select>
+      )}
       {isCustom && (
         <Input
           aria-label="Custom model id"
@@ -70,18 +83,15 @@ export function ModelSelect({ provider, model, onChange }: Props) {
           spellCheck={false}
           autoCapitalize="off"
           autoCorrect="off"
+          className="font-mono text-[13px]"
         />
       )}
       {retired && (
-        <span className="block text-xs leading-snug text-danger">
+        <p className="text-xs leading-snug text-destructive">
           {model} has been retired by the provider, so {meta.defaultModel} is used instead.
-        </span>
+        </p>
       )}
-      {meta.note && (
-        <span className="block text-xs leading-snug text-muted dark:text-muted-dark">
-          {meta.note}
-        </span>
-      )}
+      {meta.note && <p className="text-xs leading-snug text-muted-foreground">{meta.note}</p>}
     </div>
   )
 }

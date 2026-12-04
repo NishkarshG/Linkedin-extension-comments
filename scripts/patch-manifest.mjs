@@ -11,6 +11,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { EXTENSION_PAGES_CSP } from './network-policy.mjs'
 
 const manifestPath = join(process.cwd(), 'dist', 'manifest.json')
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
@@ -39,6 +40,14 @@ if (Array.isArray(manifest.web_accessible_resources)) {
   // undefined keys are dropped by JSON.stringify below.
   if (manifest.web_accessible_resources.length === 0) manifest.web_accessible_resources = undefined
 }
+
+// Network lock. The extension's own pages and service worker may only talk to
+// the AI providers it supports (and a local model). Chrome enforces this, so
+// no code in this extension, not even a bad future update, could send the API
+// key anywhere else. Anyone can verify it by reading this one line of the
+// published manifest. Kept in sync with optional_host_permissions by a test.
+// Production builds only: the dev server needs its own websocket.
+manifest.content_security_policy = { extension_pages: EXTENSION_PAGES_CSP }
 
 writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
 console.log('[patch-manifest] ✓ manifest.json updated → content-script: assets/content-script.js')

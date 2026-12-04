@@ -26,6 +26,23 @@ export const PersonaSchema = z
 
 export type Persona = z.infer<typeof PersonaSchema>
 
+/** A writing style the user saved themselves (built-in styles live in shared/styles.ts). */
+export const CustomStyleSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().catch(''),
+  voiceNotes: str(),
+  voiceSamples: str(),
+})
+
+export type CustomStyle = z.infer<typeof CustomStyleSchema>
+
+/** At most this many saved styles. */
+export const MAX_CUSTOM_STYLES = 12
+
+/** Word limit slider bounds. 0 means "let Quip decide". */
+export const WORD_LIMIT_MIN = 10
+export const WORD_LIMIT_MAX = 100
+
 export const MAX_OUTPUT_TOKENS_MIN = 20
 export const MAX_OUTPUT_TOKENS_MAX = 2000
 
@@ -40,6 +57,26 @@ export const SettingsSchema = z.object({
   /** Optional base URL override (mainly for self hosted Ollama on a non default host). */
   baseUrlOverride: str(),
   persona: PersonaSchema,
+  /**
+   * The active writing style: 'mine' (the voice notes and samples in persona),
+   * a built-in style id, or a saved style id. Unknown ids fall back to 'mine'.
+   */
+  writingStyle: z.string().min(1).default('mine').catch('mine'),
+  /** Styles the user saved. A broken entry is dropped on its own, not the whole list. */
+  customStyles: z
+    .array(CustomStyleSchema.nullable().catch(null))
+    .catch([])
+    .default([])
+    .transform((list) =>
+      list.filter((s): s is CustomStyle => s !== null).slice(0, MAX_CUSTOM_STYLES),
+    ),
+  /** Maximum words per comment. 0 lets the skill decide (usually 5 to 25 words). */
+  wordLimit: z
+    .number()
+    .int()
+    .refine((n) => n === 0 || (n >= WORD_LIMIT_MIN && n <= WORD_LIMIT_MAX))
+    .default(0)
+    .catch(0),
 
   // ----- Advanced (options page) -----
   /** When non-empty, overrides the bundled linkedin-skill.md system prompt. */
@@ -56,7 +93,20 @@ export const SettingsSchema = z.object({
   temperature: z.number().min(0).max(2).default(1.0).catch(1.0),
   streaming: z.boolean().default(true).catch(true),
   autoExpandSeeMore: z.boolean().default(true).catch(true),
+  /** Let Quip decline spam, bait and sensitive posts (with a reason and "Write anyway"). */
+  skipLowValue: z.boolean().default(true).catch(true),
   debug: z.boolean().default(false).catch(false),
+
+  // ----- How Quip appears (options page) -----
+  /** pill: Quip in the box (default). chips: angle chips under the box. shortcut: keyboard only. */
+  entryStyle: z.enum(['pill', 'chips', 'shortcut']).default('pill').catch('pill'),
+  /** The angle a plain click or the shortcut uses. `auto` lets the skill choose. */
+  defaultAngle: z
+    .enum(['auto', 'insight', 'question', 'experience', 'congrats'])
+    .default('auto')
+    .catch('auto'),
+  /** Show the small arrow on the pill that opens the angle menu. */
+  showAngleMenu: z.boolean().default(true).catch(true),
 })
 
 export type Settings = z.infer<typeof SettingsSchema>
