@@ -5,10 +5,10 @@ import pkg from '../package.json'
 // crxjs rewrites the TS/HTML entry paths to their built equivalents at build time.
 export default defineManifest({
   manifest_version: 3,
-  name: 'InlineAI for LinkedIn & X',
+  name: 'InlineAI: AI Comments for LinkedIn & X',
   version: pkg.version,
   description:
-    'Drafts genuinely personalised LinkedIn comments and X replies inline. Open-source, bring-your-own-key, privacy-first.',
+    'AI comment writer for LinkedIn and X. Get inline AI drafts right in the comment box, using your own API key. Open source.',
 
   icons: {
     16: 'icon16.png',

@@ -57,7 +57,11 @@ Most AI comment tools produce generic, obviously-AI comments ("Great post!", "Co
 
 ## Install
 
-InlineAI is not on the Chrome Web Store yet, so you load it yourself. It takes about two minutes.
+**[Add InlineAI from the Chrome Web Store](https://chromewebstore.google.com/detail/inlineai-for-linkedin-x/njnddbpjfjckfooomjealpclcglpnmpn)**. The settings tab opens automatically: pick an AI provider, allow access, paste your API key, and click **Test connection**.
+
+### Build it yourself
+
+Prefer to run it from source? It takes about two minutes.
 
 **You need:** Google Chrome (or another Chromium browser such as Edge, Brave or Arc), [Node.js](https://nodejs.org) 18 or newer, and [pnpm](https://pnpm.io) (run `corepack enable` once to get the version this project pins).
 
@@ -233,7 +237,7 @@ The settings page has a sidebar: **Home** (a setup checklist), **AI and key**, *
 
 **Is it free?** The extension is free and open source. You pay your AI provider for usage, and Groq, Gemini and local Ollama models let you use it for free.
 
-**Is it on the Chrome Web Store?** Not yet. Load it unpacked as described in [Install](#install).
+**Is it on the Chrome Web Store?** Yes, [add it from the store](https://chromewebstore.google.com/detail/inlineai-for-linkedin-x/njnddbpjfjckfooomjealpclcglpnmpn). You can also build it yourself, see [Install](#install).
 
 **Which browsers work?** Chrome 116 or newer, and Chromium-based browsers such as Edge, Brave and Arc. Firefox and Safari are not supported.
 
@@ -302,7 +306,6 @@ Never commit a `.pem` file. `.gitignore` blocks `*.pem` and `*.key`. A signing k
 - More platforms (Reddit) via per-platform skill files.
 - Regenerate-with-variation chip (shorter / sharper / add a question).
 - Pin a preferred reply language.
-- Chrome Web Store listing.
 
 ## License
 

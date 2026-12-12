@@ -6,6 +6,13 @@ All notable changes to this project are documented here. This project adheres to
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-13
+
+### Changed
+
+- The extension is now named "InlineAI: AI Comments for LinkedIn & X", with a clearer summary, so it is easier to find in the Chrome Web Store.
+- The landing page and README link to the Chrome Web Store listing.
+
 ## [0.3.0] - 2026-12-04
 
 ### Added

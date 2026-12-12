@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/chrome",
+      "destination": "https://chromewebstore.google.com/detail/inlineai-for-linkedin-x/njnddbpjfjckfooomjealpclcglpnmpn",
+      "permanent": false
+    },
+    {
+      "source": "/install",
+      "destination": "https://chromewebstore.google.com/detail/inlineai-for-linkedin-x/njnddbpjfjckfooomjealpclcglpnmpn",
+      "permanent": false
+    }
+  ]
+}
